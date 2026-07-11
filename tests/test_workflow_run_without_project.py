@@ -9,11 +9,12 @@ import yaml
 class TestWorkflowRunWithoutProject:
     """Tests that specify workflow run works with YAML files without .specify/ dir."""
 
-    def test_workflow_run_yaml_without_project(self, tmp_path):
+    def test_workflow_run_yaml_without_project(self, tmp_path, monkeypatch):
         """Running a .yml file should work without a .specify/ directory."""
         from typer.testing import CliRunner
         from specify_cli import app
 
+        monkeypatch.setenv("SPECKIT_TRUSTED_WORKFLOW", "1")
         runner = CliRunner()
 
         # Create a minimal workflow YAML with a shell step
@@ -54,6 +55,7 @@ class TestWorkflowRunWithoutProject:
         from typer.testing import CliRunner
         from specify_cli import app
 
+        monkeypatch.setenv("SPECKIT_TRUSTED_WORKFLOW", "1")
         runner = CliRunner()
 
         home_dir = tmp_path / "home"
@@ -128,11 +130,12 @@ class TestWorkflowRunWithoutProject:
         # non-existent .yml files fall through to project check or file-not-found
         assert result.exit_code != 0
 
-    def test_workflow_run_failing_yaml_without_project(self, tmp_path):
+    def test_workflow_run_failing_yaml_without_project(self, tmp_path, monkeypatch):
         """A failing workflow YAML should report failure status."""
         from typer.testing import CliRunner
         from specify_cli import app
 
+        monkeypatch.setenv("SPECKIT_TRUSTED_WORKFLOW", "1")
         runner = CliRunner()
 
         workflow_file = tmp_path / "fail-workflow.yml"
