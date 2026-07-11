@@ -10,6 +10,18 @@ The toolkit supports multiple AI coding assistants, allowing teams to use their 
 
 ---
 
+## SoloSentry Governance Controls
+
+- Before changing workflows, security controls, repository governance, release behavior, or cross-repository contracts, review the central register at `SoloSentryOrg/github-enterprise-management-solosentry` under `docs/lessons-learned/register.json` and any referenced active RCA.
+- Carry applicable `LL-000x` controls into the implementation plan, pull-request body, verification evidence, and final status. If no lesson applies, state `No applicable central lesson`, give a rationale, and assess whether a new recurring failure mode or RCA follow-up is needed.
+- After two failures in one cluster, record the root cause before further fix-forward. After three failed fixes, stop and perform an architecture and simplification review.
+- Keep one authoritative CodeQL setup. This repository uses `.github/workflows/codeql.yml` as advanced setup; verify GitHub default-setup state and live check names before changing CodeQL or required checks.
+- Use pull requests for `main`, require current-head checks to pass, resolve review findings, and perform a secure review before merge. Do not merge with open security findings or failed required checks.
+- Track organization governance delivery through central issue `SoloSentryOrg/github-enterprise-management-solosentry#12` and Project 9 until rollout acceptance criteria and verification are complete.
+- Include a short `Complexity removed or justified` statement for workflow, security-control, or governance changes.
+
+---
+
 ## Integration Architecture
 
 Each AI agent is a self-contained **integration subpackage** under `src/specify_cli/integrations/<key>/`. The subpackage exposes a single class that declares all metadata and inherits setup/teardown logic from a base class. Built-in integrations are then instantiated and added to the global `INTEGRATION_REGISTRY` by `src/specify_cli/integrations/__init__.py` via `_register_builtins()`.
