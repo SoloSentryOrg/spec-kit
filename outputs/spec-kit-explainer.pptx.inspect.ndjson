@@ -1,0 +1,216 @@
+{"kind":"deck","id":"pr/ua9zao","name":"Deck"}
+{"kind":"layout","layoutId":"0a8067a4-f54a-4e3d-b9b9-5c96da9a0fdd","name":"Master","type":"master"}
+{"kind":"layout","layoutId":"21fc47b4-f928-4bc2-bb88-de6c5ab08946","name":"Title Slide","type":"title"}
+{"kind":"slide","id":"sl/5p18s5","slide":1,"title":"01","textShapes":7}
+{"kind":"textbox","id":"sh/ixczed8v","slide":1,"text":"01","textPreview":"01","textChars":2,"textLines":1,"bbox":[1184,660,54,24]}
+{"kind":"textbox","id":"sh/tovahoza","slide":1,"text":"Spec Kit","textPreview":"Spec Kit","textChars":8,"textLines":1,"bbox":[42,64,520,88]}
+{"kind":"textbox","id":"sh/032lszqt","slide":1,"text":"A beginner-friendly map of how the project turns product intent into structured AI-supported development.","textPreview":"A beginner-friendly map of how the project turns product intent into structured AI-supported development.","textChars":105,"textLines":1,"bbox":[42,176,780,132]}
+{"kind":"shape","id":"sh/bulwval8","slide":1,"bbox":[828,88,370,428]}
+{"kind":"textbox","id":"sh/i9s36hcr","slide":1,"text":"Idea","textPreview":"Idea","textChars":4,"textLines":1,"bbox":[880,132,270,48]}
+{"kind":"shape","id":"sh/p0bi9s36","slide":1,"bbox":[1014,198,0,52]}
+{"kind":"textbox","id":"sh/0fepkzup","slide":1,"text":"Spec","textPreview":"Spec","textChars":4,"textLines":1,"bbox":[880,270,270,48]}
+{"kind":"shape","id":"sh/byhgn29g","slide":1,"bbox":[1014,336,0,52]}
+{"kind":"textbox","id":"sh/idonyd0z","slide":1,"text":"Build","textPreview":"Build","textChars":5,"textLines":1,"bbox":[880,408,270,48]}
+{"kind":"textbox","id":"sh/c7u54zid","slide":1,"text":"01","textPreview":"01","textChars":2,"textLines":1,"bbox":[1184,660,54,24]}
+{"kind":"notes","id":"nt/5p18s5","slide":1,"text":""}
+{"kind":"slide","id":"sl/j6jbf3","slide":2,"title":"Spec Kit has clear open source attribution.","textShapes":10}
+{"kind":"textbox","id":"sh/f6dcbulw","slide":2,"text":"Spec Kit has clear open source attribution.","textPreview":"Spec Kit has clear open source attribution.","textChars":43,"textLines":1,"bbox":[42,36,1088,92]}
+{"kind":"textbox","id":"sh/4r65wjud","slide":2,"text":"02","textPreview":"02","textChars":2,"textLines":1,"bbox":[1184,660,54,24]}
+{"kind":"shape","id":"sh/xc3ylc7u","slide":2,"bbox":[72,242,292,190]}
+{"kind":"textbox","id":"sh/mtwra5gb","slide":2,"text":"Upstream project","textPreview":"Upstream project","textChars":16,"textLines":1,"bbox":[100,274,230,34]}
+{"kind":"textbox","id":"sh/fepkzupw","slide":2,"text":"github/spec-kit\nMIT License\nCopyright GitHub, Inc.","textPreview":"github/spec-kit | MIT License | Copyright GitHub, Inc.","textChars":50,"textLines":3,"bbox":[100,330,230,74]}
+{"kind":"textbox","id":"sh/4zidonyd","slide":2,"text":">","textPreview":">","textChars":1,"textLines":1,"bbox":[404,314,42,44]}
+{"kind":"shape","id":"sh/xkf6dcbu","slide":2,"bbox":[484,242,292,190]}
+{"kind":"textbox","id":"sh/qxs72x4n","slide":2,"text":"Original project created by:","textPreview":"Original project created by:","textChars":28,"textLines":1,"bbox":[498,274,264,34]}
+{"kind":"textbox","id":"sh/fil0rqd4","slide":2,"text":"Den Delimarsky\nManfred Riem","textPreview":"Den Delimarsky | Manfred Riem","textChars":27,"textLines":2,"bbox":[512,338,230,58]}
+{"kind":"textbox","id":"sh/fepkzupw","slide":2,"text":">","textPreview":">","textChars":1,"textLines":1,"bbox":[816,314,42,44]}
+{"kind":"shape","id":"sh/mtwra5gb","slide":2,"bbox":[896,242,292,190]}
+{"kind":"textbox","id":"sh/xkf6dcbu","slide":2,"text":"Significant contribution","textPreview":"Significant contribution","textChars":24,"textLines":1,"bbox":[918,274,248,34]}
+{"kind":"textbox","id":"sh/4zidonyd","slide":2,"text":"Work and research by\nJohn Lam as a major\ninfluence.","textPreview":"Work and research by | John Lam as a major | influence.","textChars":51,"textLines":3,"bbox":[926,338,232,58]}
+{"kind":"notes","id":"nt/j6jbf3","slide":2,"text":""}
+{"kind":"slide","id":"sl/t72cqm","slide":3,"title":"The project starts with a common AI development failure.","textShapes":11}
+{"kind":"textbox","id":"sh/qxs72x4n","slide":3,"text":"The project starts with a common AI development failure.","textPreview":"The project starts with a common AI development failure.","textChars":56,"textLines":1,"bbox":[42,36,1088,92]}
+{"kind":"textbox","id":"sh/xobm58z2","slide":3,"text":"03","textPreview":"03","textChars":2,"textLines":1,"bbox":[1184,660,54,24]}
+{"kind":"textbox","id":"sh/83itgfml","slide":3,"text":"A short prompt can produce code quickly, but the reasoning behind that code is often missing, stale, or scattered.","textPreview":"A short prompt can produce code quickly, but the reasoning behind that code is often missing, stale, or scattered.","textChars":114,"textLines":1,"bbox":[42,126,760,76]}
+{"kind":"shape","id":"sh/fu18jqh0","slide":3,"bbox":[42,252,330,266]}
+{"kind":"textbox","id":"sh/m94fu18j","slide":3,"text":"Vague idea","textPreview":"Vague idea","textChars":10,"textLines":1,"bbox":[78,284,258,44]}
+{"kind":"textbox","id":"sh/x0nuxc3y","slide":3,"text":"What should users do?\nWhat matters most?\nHow will quality be checked?","textPreview":"What should users do? | What matters most? | How will quality be checked?","textChars":69,"textLines":3,"bbox":[78,356,258,108]}
+{"kind":"textbox","id":"sh/4fu18jqh","slide":3,"text":">","textPreview":">","textChars":1,"textLines":1,"bbox":[386,363,90,44]}
+{"kind":"shape","id":"sh/f6dcbulw","slide":3,"bbox":[506,252,330,266]}
+{"kind":"textbox","id":"sh/mlkjm1cf","slide":3,"text":"AI jump to code","textPreview":"AI jump to code","textChars":15,"textLines":1,"bbox":[542,284,258,44]}
+{"kind":"textbox","id":"sh/gbq1oryt","slide":3,"text":"Fast output, but hidden assumptions and weak traceability.","textPreview":"Fast output, but hidden assumptions and weak traceability.","textChars":58,"textLines":1,"bbox":[552,368,238,86]}
+{"kind":"textbox","id":"sh/5wjudg7a","slide":3,"text":">","textPreview":">","textChars":1,"textLines":1,"bbox":[850,363,90,44]}
+{"kind":"shape","id":"sh/y90je9cv","slide":3,"bbox":[970,252,238,266]}
+{"kind":"textbox","id":"sh/nuxc3ylc","slide":3,"text":"Rework","textPreview":"Rework","textChars":6,"textLines":1,"bbox":[1000,306,178,48]}
+{"kind":"textbox","id":"sh/gn29gr2p","slide":3,"text":"Intent must be rediscovered later.","textPreview":"Intent must be rediscovered later.","textChars":34,"textLines":1,"bbox":[1000,386,178,68]}
+{"kind":"notes","id":"nt/t72cqm","slide":3,"text":""}
+{"kind":"slide","id":"sl/v0fpm6","slide":4,"title":"Spec-Driven Development makes intent the source of truth.","textShapes":18}
+{"kind":"textbox","id":"sh/7y1kre1w","slide":4,"text":"Spec-Driven Development makes intent the source of truth.","textPreview":"Spec-Driven Development makes intent the source of truth.","textChars":57,"textLines":1,"bbox":[42,36,1088,92]}
+{"kind":"textbox","id":"sh/wjudg7ad","slide":4,"text":"04","textPreview":"04","textChars":2,"textLines":1,"bbox":[1184,660,54,24]}
+{"kind":"textbox","id":"sh/p4r65wju","slide":4,"text":"Spec Kit flips the workflow: code serves the specification, not the other way around.","textPreview":"Spec Kit flips the workflow: code serves the specification, not the other way around.","textChars":85,"textLines":1,"bbox":[42,126,760,70]}
+{"kind":"shape","id":"sh/i5sneloj","slide":4,"bbox":[64,278,186,112]}
+{"kind":"textbox","id":"sh/7qpg3ex0","slide":4,"text":"Principles","textPreview":"Principles","textChars":10,"textLines":1,"bbox":[80,296,154,76]}
+{"kind":"textbox","id":"sh/0bi9s36h","slide":4,"text":".specify/memory","textPreview":".specify/memory","textChars":15,"textLines":1,"bbox":[64,410,186,34]}
+{"kind":"textbox","id":"sh/pwb2hwfy","slide":4,"text":">","textPreview":">","textChars":1,"textLines":1,"bbox":[260,312,54,44]}
+{"kind":"shape","id":"sh/itgfmlkj","slide":4,"bbox":[298,278,186,112]}
+{"kind":"textbox","id":"sh/7ed8bat4","slide":4,"text":"Specification","textPreview":"Specification","textChars":13,"textLines":1,"bbox":[314,296,154,76]}
+{"kind":"textbox","id":"sh/r2p8nqxs","slide":4,"text":"what and why","textPreview":"what and why","textChars":12,"textLines":1,"bbox":[298,410,186,34]}
+{"kind":"textbox","id":"sh/2hwfyxob","slide":4,"text":">","textPreview":">","textChars":1,"textLines":1,"bbox":[494,312,54,44]}
+{"kind":"shape","id":"sh/94fu18jq","slide":4,"bbox":[532,278,186,112]}
+{"kind":"textbox","id":"sh/kjm1cfa9","slide":4,"text":"Plan","textPreview":"Plan","textChars":4,"textLines":1,"bbox":[548,296,154,76]}
+{"kind":"textbox","id":"sh/ra5gbq1o","slide":4,"text":"technical choices","textPreview":"technical choices","textChars":17,"textLines":1,"bbox":[532,410,186,34]}
+{"kind":"textbox","id":"sh/2p8nqxs7","slide":4,"text":">","textPreview":">","textChars":1,"textLines":1,"bbox":[728,312,54,44]}
+{"kind":"shape","id":"sh/9gr2p8nq","slide":4,"bbox":[766,278,186,112]}
+{"kind":"textbox","id":"sh/gvy90je9","slide":4,"text":"Tasks","textPreview":"Tasks","textChars":5,"textLines":1,"bbox":[782,296,154,76]}
+{"kind":"textbox","id":"sh/re1w7mp0","slide":4,"text":"ordered work","textPreview":"ordered work","textChars":12,"textLines":1,"bbox":[766,410,186,34]}
+{"kind":"textbox","id":"sh/2t83itgf","slide":4,"text":">","textPreview":">","textChars":1,"textLines":1,"bbox":[962,312,54,44]}
+{"kind":"shape","id":"sh/qpg3ex0n","slide":4,"bbox":[1000,278,186,112]}
+{"kind":"textbox","id":"sh/fa9w3m94","slide":4,"text":"Implementation","textPreview":"Implementation","textChars":14,"textLines":1,"bbox":[1016,296,154,76]}
+{"kind":"textbox","id":"sh/8v6psfil","slide":4,"text":"code and tests","textPreview":"code and tests","textChars":14,"textLines":1,"bbox":[1000,410,186,34]}
+{"kind":"shape","id":"sh/xczed8v6","slide":4,"bbox":[42,548,1196,62]}
+{"kind":"textbox","id":"sh/qd4vmtwr","slide":4,"text":"The result is a visible chain from intent to decisions to executable work.","textPreview":"The result is a visible chain from intent to decisions to executable work.","textChars":74,"textLines":1,"bbox":[72,564,1000,34]}
+{"kind":"notes","id":"nt/v0fpm6","slide":4,"text":""}
+{"kind":"slide","id":"sl/yht09i","slide":5,"title":"The beginner workflow has four main moves.","textShapes":15}
+{"kind":"textbox","id":"sh/3itgfmlk","slide":5,"text":"The beginner workflow has four main moves.","textPreview":"The beginner workflow has four main moves.","textChars":42,"textLines":1,"bbox":[42,36,1088,92]}
+{"kind":"textbox","id":"sh/w3m94fu1","slide":5,"text":"05","textPreview":"05","textChars":2,"textLines":1,"bbox":[1184,660,54,24]}
+{"kind":"shape","id":"sh/loj2t83i","slide":5,"bbox":[68,142,72,72]}
+{"kind":"textbox","id":"sh/e9cvixcz","slide":5,"text":"1","textPreview":"1","textChars":1,"textLines":1,"bbox":[68,154,72,48]}
+{"kind":"textbox","id":"sh/3q5o7qpg","slide":5,"text":"Set principles","textPreview":"Set principles","textChars":14,"textLines":1,"bbox":[170,140,340,36]}
+{"kind":"textbox","id":"sh/wb2hwfyx","slide":5,"text":"Create the constitution so future choices have rules.","textPreview":"Create the constitution so future choices have rules.","textChars":53,"textLines":1,"bbox":[170,184,850,42]}
+{"kind":"shape","id":"sh/lwval87e","slide":5,"bbox":[68,254,72,72]}
+{"kind":"textbox","id":"sh/ahoza1gv","slide":5,"text":"2","textPreview":"2","textChars":1,"textLines":1,"bbox":[68,266,72,48]}
+{"kind":"textbox","id":"sh/32lszqtc","slide":5,"text":"Write the spec","textPreview":"Write the spec","textChars":14,"textLines":1,"bbox":[170,252,340,36]}
+{"kind":"textbox","id":"sh/rqd4vmtw","slide":5,"text":"Describe user needs, outcomes, and acceptance criteria.","textPreview":"Describe user needs, outcomes, and acceptance criteria.","textChars":55,"textLines":1,"bbox":[170,296,850,42]}
+{"kind":"shape","id":"sh/25kb6xkf","slide":5,"bbox":[68,366,72,72]}
+{"kind":"textbox","id":"sh/9w3m94fu","slide":5,"text":"3","textPreview":"3","textChars":1,"textLines":1,"bbox":[68,378,72,48]}
+{"kind":"textbox","id":"sh/kb6xkf6d","slide":5,"text":"Plan the build","textPreview":"Plan the build","textChars":14,"textLines":1,"bbox":[170,364,340,36]}
+{"kind":"textbox","id":"sh/re1w7mp0","slide":5,"text":"Choose technology and map requirements to architecture.","textPreview":"Choose technology and map requirements to architecture.","textChars":55,"textLines":1,"bbox":[170,408,850,42]}
+{"kind":"shape","id":"sh/2t83itgf","slide":5,"bbox":[68,478,72,72]}
+{"kind":"textbox","id":"sh/9knih4by","slide":5,"text":"4","textPreview":"4","textChars":1,"textLines":1,"bbox":[68,490,72,48]}
+{"kind":"textbox","id":"sh/kzupwb2h","slide":5,"text":"Create tasks","textPreview":"Create tasks","textChars":12,"textLines":1,"bbox":[170,476,340,36]}
+{"kind":"textbox","id":"sh/ra5gbq1o","slide":5,"text":"Break work into ordered, reviewable implementation steps.","textPreview":"Break work into ordered, reviewable implementation steps.","textChars":57,"textLines":1,"bbox":[170,520,850,42]}
+{"kind":"textbox","id":"sh/2p8nqxs7","slide":5,"text":"Implementation follows the task list, then the artifacts evolve as the product changes.","textPreview":"Implementation follows the task list, then the artifacts evolve as the product changes.","textChars":87,"textLines":1,"bbox":[68,612,980,38]}
+{"kind":"notes","id":"nt/yht09i","slide":5,"text":""}
+{"kind":"slide","id":"sl/7fnwhr","slide":6,"title":"The CLI turns the method into repeatable project scaffolding.","textShapes":9}
+{"kind":"textbox","id":"sh/m58z25kb","slide":6,"text":"The CLI turns the method into repeatable project scaffolding.","textPreview":"The CLI turns the method into repeatable project scaffolding.","textChars":61,"textLines":1,"bbox":[42,36,1088,92]}
+{"kind":"textbox","id":"sh/twra5gbq","slide":6,"text":"06","textPreview":"06","textChars":2,"textLines":1,"bbox":[1184,660,54,24]}
+{"kind":"textbox","id":"sh/4byhgn29","slide":6,"text":"A new project gets templates, scripts, workflow assets, and the chosen AI agent integration.","textPreview":"A new project gets templates, scripts, workflow assets, and the chosen AI agent integration.","textChars":92,"textLines":1,"bbox":[42,126,760,70]}
+{"kind":"shape","id":"sh/b2hwfyxo","slide":6,"bbox":[72,248,210,190]}
+{"kind":"textbox","id":"sh/mhk3q5o7","slide":6,"text":"Templates","textPreview":"Templates","textChars":9,"textLines":1,"bbox":[88,264,178,36]}
+{"kind":"shape","id":"sh/t83itgfm","slide":6,"bbox":[88,314,178,0]}
+{"kind":"shape","id":"sh/4nap4r65","slide":6,"bbox":[88,340,150,0]}
+{"kind":"shape","id":"sh/bat47y1k","slide":6,"bbox":[88,366,124,0]}
+{"kind":"shape","id":"sh/mp0bi9s3","slide":6,"bbox":[330,248,210,190]}
+{"kind":"textbox","id":"sh/4byhgn29","slide":6,"text":"Scripts","textPreview":"Scripts","textChars":7,"textLines":1,"bbox":[346,264,178,36]}
+{"kind":"shape","id":"sh/twra5gbq","slide":6,"bbox":[346,314,178,0]}
+{"kind":"shape","id":"sh/m58z25kb","slide":6,"bbox":[346,340,150,0]}
+{"kind":"shape","id":"sh/bq1oryts","slide":6,"bbox":[346,366,124,0]}
+{"kind":"shape","id":"sh/4nap4r65","slide":6,"bbox":[588,248,210,190]}
+{"kind":"textbox","id":"sh/t83itgfm","slide":6,"text":"Workflows","textPreview":"Workflows","textChars":9,"textLines":1,"bbox":[604,264,178,36]}
+{"kind":"shape","id":"sh/mhk3q5o7","slide":6,"bbox":[604,314,178,0]}
+{"kind":"shape","id":"sh/b2hwfyxo","slide":6,"bbox":[604,340,150,0]}
+{"kind":"shape","id":"sh/4vmtwra5","slide":6,"bbox":[604,366,124,0]}
+{"kind":"shape","id":"sh/tgfmlkjm","slide":6,"bbox":[846,248,260,190]}
+{"kind":"textbox","id":"sh/xc3ylc7u","slide":6,"text":"Agent commands","textPreview":"Agent commands","textChars":14,"textLines":1,"bbox":[862,264,228,36]}
+{"kind":"shape","id":"sh/4r65wjud","slide":6,"bbox":[862,314,228,0]}
+{"kind":"shape","id":"sh/f6dcbulw","slide":6,"bbox":[862,340,200,0]}
+{"kind":"shape","id":"sh/mlkjm1cf","slide":6,"bbox":[862,366,174,0]}
+{"kind":"textbox","id":"sh/xkf6dcbu","slide":6,"text":"specify init","textPreview":"specify init","textChars":12,"textLines":1,"bbox":[430,506,420,54]}
+{"kind":"textbox","id":"sh/4zidonyd","slide":6,"text":"One command creates the structure that keeps AI work grounded.","textPreview":"One command creates the structure that keeps AI work grounded.","textChars":62,"textLines":1,"bbox":[308,574,670,38]}
+{"kind":"notes","id":"nt/7fnwhr","slide":6,"text":""}
+{"kind":"slide","id":"sl/6qzozv","slide":7,"title":"Spec Kit meets teams where their AI tools already are.","textShapes":12}
+{"kind":"textbox","id":"sh/0fepkzup","slide":7,"text":"Spec Kit meets teams where their AI tools already are.","textPreview":"Spec Kit meets teams where their AI tools already are.","textChars":54,"textLines":1,"bbox":[42,36,1088,92]}
+{"kind":"textbox","id":"sh/bulwval8","slide":7,"text":"07","textPreview":"07","textChars":2,"textLines":1,"bbox":[1184,660,54,24]}
+{"kind":"shape","id":"sh/i9s36hcr","slide":7,"bbox":[42,204,270,186]}
+{"kind":"textbox","id":"sh/tovahoza","slide":7,"text":"34","textPreview":"34","textChars":2,"textLines":1,"bbox":[70,232,214,72]}
+{"kind":"textbox","id":"sh/032lszqt","slide":7,"text":"supported agent integrations in this checkout","textPreview":"supported agent integrations in this checkout","textChars":45,"textLines":1,"bbox":[70,318,214,52]}
+{"kind":"shape","id":"sh/bi9s36hc","slide":7,"bbox":[352,204,270,186]}
+{"kind":"textbox","id":"sh/ixczed8v","slide":7,"text":"10","textPreview":"10","textChars":2,"textLines":1,"bbox":[380,232,214,72]}
+{"kind":"textbox","id":"sh/tcj6tova","slide":7,"text":"documented Spec Kit workflow commands","textPreview":"documented Spec Kit workflow commands","textChars":37,"textLines":1,"bbox":[380,318,214,52]}
+{"kind":"shape","id":"sh/0rqd4vmt","slide":7,"bbox":[662,204,270,186]}
+{"kind":"textbox","id":"sh/i9s36hcr","slide":7,"text":"11","textPreview":"11","textChars":2,"textLines":1,"bbox":[690,232,214,72]}
+{"kind":"textbox","id":"sh/bulwval8","slide":7,"text":"workflow step types for automation","textPreview":"workflow step types for automation","textChars":34,"textLines":1,"bbox":[690,318,214,52]}
+{"kind":"shape","id":"sh/0fepkzup","slide":7,"bbox":[972,204,238,186]}
+{"kind":"textbox","id":"sh/p0bi9s36","slide":7,"text":"2","textPreview":"2","textChars":1,"textLines":1,"bbox":[1000,232,182,72]}
+{"kind":"textbox","id":"sh/ixczed8v","slide":7,"text":"shell script families: Bash and PowerShell","textPreview":"shell script families: Bash and PowerShell","textChars":42,"textLines":1,"bbox":[1000,318,182,52]}
+{"kind":"textbox","id":"sh/bi9s36hc","slide":7,"text":"The integration layer installs the right command or skill format for each agent, while the workflow stays consistent.","textPreview":"The integration layer installs the right command or skill format for each agent, while the workflow stays consistent.","textChars":117,"textLines":1,"bbox":[42,520,840,58]}
+{"kind":"shape","id":"sh/032lszqt","slide":7,"bbox":[42,613,10,10]}
+{"kind":"textbox","id":"sh/tovahoza","slide":7,"text":"Current docs list agents such as Codex, Copilot, Claude, Gemini, Cursor, Devin, Zed, and many more.","textPreview":"Current docs list agents such as Codex, Copilot, Claude, Gemini, Cursor, Devin, Zed, and many more.","textChars":99,"textLines":1,"bbox":[66,604,1060,46]}
+{"kind":"notes","id":"nt/6qzozv","slide":7,"text":""}
+{"kind":"slide","id":"sl/d9jcfs","slide":8,"title":"Extensions, presets, and bundles let organizations adapt the workflow.","textShapes":12}
+{"kind":"textbox","id":"sh/nyd0z610","slide":8,"text":"Extensions, presets, and bundles let organizations adapt the workflow.","textPreview":"Extensions, presets, and bundles let organizations adapt the workflow.","textChars":70,"textLines":1,"bbox":[42,36,1088,92]}
+{"kind":"textbox","id":"sh/cj6tovah","slide":8,"text":"08","textPreview":"08","textChars":2,"textLines":1,"bbox":[1184,660,54,24]}
+{"kind":"textbox","id":"sh/54zidony","slide":8,"text":"Spec Kit separates new capabilities from changes to how artifacts are written.","textPreview":"Spec Kit separates new capabilities from changes to how artifacts are written.","textChars":78,"textLines":1,"bbox":[42,126,760,64]}
+{"kind":"shape","id":"sh/upwb2hwf","slide":8,"bbox":[84,270,260,120]}
+{"kind":"textbox","id":"sh/nap4r65w","slide":8,"text":"Extensions\nadd capabilities","textPreview":"Extensions | add capabilities","textChars":27,"textLines":2,"bbox":[100,288,228,84]}
+{"kind":"shape","id":"sh/cvixczed","slide":8,"bbox":[510,270,260,120]}
+{"kind":"textbox","id":"sh/5gbq1ory","slide":8,"text":"Presets\nchange templates","textPreview":"Presets | change templates","textChars":24,"textLines":2,"bbox":[526,288,228,84]}
+{"kind":"shape","id":"sh/u18jqh0f","slide":8,"bbox":[936,270,260,120]}
+{"kind":"textbox","id":"sh/jm1cfa9w","slide":8,"text":"Bundles\ninstall a role stack","textPreview":"Bundles | install a role stack","textChars":28,"textLines":2,"bbox":[952,288,228,84]}
+{"kind":"textbox","id":"sh/b6xkf6dc","slide":8,"text":">","textPreview":">","textChars":1,"textLines":1,"bbox":[358,308,112,44]}
+{"kind":"textbox","id":"sh/il0rqd4v","slide":8,"text":">","textPreview":">","textChars":1,"textLines":1,"bbox":[784,308,112,44]}
+{"kind":"textbox","id":"sh/tcj6tova","slide":8,"text":"Examples from the docs","textPreview":"Examples from the docs","textChars":22,"textLines":1,"bbox":[84,486,350,34]}
+{"kind":"shape","id":"sh/0rqd4vmt","slide":8,"bbox":[84,545,10,10]}
+{"kind":"textbox","id":"sh/byhgn29g","slide":8,"text":"Add a domain command or external tool through an extension.","textPreview":"Add a domain command or external tool through an extension.","textChars":59,"textLines":1,"bbox":[108,536,520,70]}
+{"kind":"shape","id":"sh/idonyd0z","slide":8,"bbox":[684,545,10,10]}
+{"kind":"textbox","id":"sh/t47y1kre","slide":8,"text":"Enforce an organization-specific spec format through a preset.","textPreview":"Enforce an organization-specific spec format through a preset.","textChars":62,"textLines":1,"bbox":[708,536,520,70]}
+{"kind":"shape","id":"sh/0je9cvix","slide":8,"bbox":[84,611,10,10]}
+{"kind":"textbox","id":"sh/bulwval8","slide":8,"text":"Provision a role such as product manager or security researcher through a bundle.","textPreview":"Provision a role such as product manager or security researcher through a bundle.","textChars":81,"textLines":1,"bbox":[108,602,880,70]}
+{"kind":"notes","id":"nt/d9jcfs","slide":8,"text":""}
+{"kind":"slide","id":"sl/t7ym1u","slide":9,"title":"Workflows make the process resumable instead of purely manual.","textShapes":15}
+{"kind":"textbox","id":"sh/l0rqd4vm","slide":9,"text":"Workflows make the process resumable instead of purely manual.","textPreview":"Workflows make the process resumable instead of purely manual.","textChars":62,"textLines":1,"bbox":[42,36,1088,92]}
+{"kind":"textbox","id":"sh/ed8bat47","slide":9,"text":"09","textPreview":"09","textChars":2,"textLines":1,"bbox":[1184,660,54,24]}
+{"kind":"textbox","id":"sh/7u54zido","slide":9,"text":"Workflow YAML can chain commands, shell steps, gates, branching, loops, and fan-out/fan-in execution.","textPreview":"Workflow YAML can chain commands, shell steps, gates, branching, loops, and fan-out/fan-in execution.","textChars":101,"textLines":1,"bbox":[42,126,850,64]}
+{"kind":"shape","id":"sh/wra5gbq1","slide":9,"bbox":[58,292,160,88]}
+{"kind":"textbox","id":"sh/lc7u54zi","slide":9,"text":"Input","textPreview":"Input","textChars":5,"textLines":1,"bbox":[74,310,128,52]}
+{"kind":"textbox","id":"sh/eloj2t83","slide":9,"text":">","textPreview":">","textChars":1,"textLines":1,"bbox":[226,314,42,44]}
+{"kind":"shape","id":"sh/36hcrmhk","slide":9,"bbox":[260,292,160,88]}
+{"kind":"textbox","id":"sh/wval87ed","slide":9,"text":"Specify","textPreview":"Specify","textChars":7,"textLines":1,"bbox":[276,310,128,52]}
+{"kind":"textbox","id":"sh/pg3ex0nu","slide":9,"text":">","textPreview":">","textChars":1,"textLines":1,"bbox":[428,314,42,44]}
+{"kind":"shape","id":"sh/loj2t83i","slide":9,"bbox":[462,292,160,88]}
+{"kind":"textbox","id":"sh/w3m94fu1","slide":9,"text":"Review gate","textPreview":"Review gate","textChars":11,"textLines":1,"bbox":[478,310,128,52]}
+{"kind":"textbox","id":"sh/3itgfmlk","slide":9,"text":">","textPreview":">","textChars":1,"textLines":1,"bbox":[630,314,42,44]}
+{"kind":"shape","id":"sh/ex0nuxc3","slide":9,"bbox":[664,292,160,88]}
+{"kind":"textbox","id":"sh/lwval87e","slide":9,"text":"Plan","textPreview":"Plan","textChars":4,"textLines":1,"bbox":[680,310,128,52]}
+{"kind":"textbox","id":"sh/wb2hwfyx","slide":9,"text":">","textPreview":">","textChars":1,"textLines":1,"bbox":[832,314,42,44]}
+{"kind":"shape","id":"sh/3q5o7qpg","slide":9,"bbox":[866,292,160,88]}
+{"kind":"textbox","id":"sh/e9cvixcz","slide":9,"text":"Tasks","textPreview":"Tasks","textChars":5,"textLines":1,"bbox":[882,310,128,52]}
+{"kind":"textbox","id":"sh/l87ed8ba","slide":9,"text":">","textPreview":">","textChars":1,"textLines":1,"bbox":[1034,314,42,44]}
+{"kind":"shape","id":"sh/sneloj2t","slide":9,"bbox":[1068,292,160,88]}
+{"kind":"textbox","id":"sh/8jqh0fep","slide":9,"text":"Implement","textPreview":"Implement","textChars":9,"textLines":1,"bbox":[1084,310,128,52]}
+{"kind":"shape","id":"sh/x4nap4r6","slide":9,"bbox":[58,492,1120,86]}
+{"kind":"textbox","id":"sh/qd4vmtwr","slide":9,"text":"State is persisted after each step, so a paused run can resume from recorded context rather than restarting the whole process.","textPreview":"State is persisted after each step, so a paused run can resume from recorded context rather than restarting the whole process.","textChars":126,"textLines":1,"bbox":[86,512,1040,44]}
+{"kind":"notes","id":"nt/t7ym1u","slide":9,"text":""}
+{"kind":"slide","id":"sl/x6q58d","slide":10,"title":"The current repo is a working toolkit, not just a concept.","textShapes":7}
+{"kind":"textbox","id":"sh/29gr2p8n","slide":10,"text":"The current repo is a working toolkit, not just a concept.","textPreview":"The current repo is a working toolkit, not just a concept.","textChars":58,"textLines":1,"bbox":[42,36,1088,92]}
+{"kind":"textbox","id":"sh/d0z61032","slide":10,"text":"10","textPreview":"10","textChars":2,"textLines":1,"bbox":[1184,660,54,24]}
+{"kind":"textbox","id":"sh/v6psfil0","slide":10,"text":"Version 0.12.5.dev0","textPreview":"Version 0.12.5.dev0","textChars":19,"textLines":1,"bbox":[770,176,360,44]}
+{"kind":"shape","id":"sh/2lszqtcj","slide":10,"bbox":[770,263,10,10]}
+{"kind":"textbox","id":"sh/d8bat47y","slide":10,"text":"Python 3.11+ CLI packaged as `specify`.","textPreview":"Python 3.11+ CLI packaged as `specify`.","textChars":39,"textLines":1,"bbox":[794,254,390,70]}
+{"kind":"shape","id":"sh/knih4byh","slide":10,"bbox":[770,335,10,10]}
+{"kind":"textbox","id":"sh/val87ed8","slide":10,"text":"Core assets are bundled for offline and enterprise use.","textPreview":"Core assets are bundled for offline and enterprise use.","textChars":55,"textLines":1,"bbox":[794,326,390,70]}
+{"kind":"shape","id":"sh/6psfil0r","slide":10,"bbox":[770,407,10,10]}
+{"kind":"textbox","id":"sh/4r65wjud","slide":10,"text":"Security posture includes coordinated disclosure and subprocess lint rules.","textPreview":"Security posture includes coordinated disclosure and subprocess lint rules.","textChars":75,"textLines":1,"bbox":[794,398,390,70]}
+{"kind":"shape","id":"sh/xc3ylc7u","slide":10,"bbox":[770,503,10,10]}
+{"kind":"textbox","id":"sh/mlkjm1cf","slide":10,"text":"Recent local history includes workflow trust and outbound auth hardening.","textPreview":"Recent local history includes workflow trust and outbound auth hardening.","textChars":73,"textLines":1,"bbox":[794,494,390,70]}
+{"kind":"chart","id":"ch/czed8v6p","slide":10,"name":"","chartType":"bar","bbox":[76,150,620,412]}
+{"kind":"notes","id":"nt/x6q58d","slide":10,"text":""}
+{"kind":"slide","id":"sl/to5z6t","slide":11,"title":"The conclusion: structure is the product.","textShapes":12}
+{"kind":"textbox","id":"sh/qxs72x4n","slide":11,"text":"The conclusion: structure is the product.","textPreview":"The conclusion: structure is the product.","textChars":41,"textLines":1,"bbox":[42,36,1088,92]}
+{"kind":"textbox","id":"sh/xobm58z2","slide":11,"text":"11","textPreview":"11","textChars":2,"textLines":1,"bbox":[1184,660,54,24]}
+{"kind":"textbox","id":"sh/83itgfml","slide":11,"text":"Spec Kit does not try to make AI coding magical. It makes the work inspectable, repeatable, and easier to improve.","textPreview":"Spec Kit does not try to make AI coding magical. It makes the work inspectable, repeatable, and easier to improve.","textChars":114,"textLines":1,"bbox":[42,126,870,76]}
+{"kind":"shape","id":"sh/fu18jqh0","slide":11,"bbox":[72,262,18,18]}
+{"kind":"textbox","id":"sh/m94fu18j","slide":11,"text":"Start with intent","textPreview":"Start with intent","textChars":17,"textLines":1,"bbox":[114,252,340,36]}
+{"kind":"textbox","id":"sh/x0nuxc3y","slide":11,"text":"Specifications carry the product story.","textPreview":"Specifications carry the product story.","textChars":39,"textLines":1,"bbox":[470,254,600,34]}
+{"kind":"shape","id":"sh/4fu18jqh","slide":11,"bbox":[72,344,18,18]}
+{"kind":"textbox","id":"sh/f6dcbulw","slide":11,"text":"Keep decisions visible","textPreview":"Keep decisions visible","textChars":22,"textLines":1,"bbox":[114,334,340,36]}
+{"kind":"textbox","id":"sh/mlkjm1cf","slide":11,"text":"Plans and tasks explain how work should happen.","textPreview":"Plans and tasks explain how work should happen.","textChars":47,"textLines":1,"bbox":[470,336,600,34]}
+{"kind":"shape","id":"sh/gbq1oryt","slide":11,"bbox":[72,426,18,18]}
+{"kind":"textbox","id":"sh/5wjudg7a","slide":11,"text":"Use agents deliberately","textPreview":"Use agents deliberately","textChars":23,"textLines":1,"bbox":[114,416,340,36]}
+{"kind":"textbox","id":"sh/y90je9cv","slide":11,"text":"Integrations adapt the same method to many tools.","textPreview":"Integrations adapt the same method to many tools.","textChars":49,"textLines":1,"bbox":[470,418,600,34]}
+{"kind":"shape","id":"sh/nuxc3ylc","slide":11,"bbox":[72,508,18,18]}
+{"kind":"textbox","id":"sh/gn29gr2p","slide":11,"text":"Evolve safely","textPreview":"Evolve safely","textChars":13,"textLines":1,"bbox":[114,498,340,36]}
+{"kind":"textbox","id":"sh/58z25kb6","slide":11,"text":"Workflows, gates, tests, and reviews keep change manageable.","textPreview":"Workflows, gates, tests, and reviews keep change manageable.","textChars":60,"textLines":1,"bbox":[470,500,600,34]}
+{"kind":"shape","id":"sh/yhgn29gr","slide":11,"bbox":[42,612,1196,42]}
+{"kind":"textbox","id":"sh/n29gr2p8","slide":11,"text":"For beginners: learn the chain first, then learn the commands.","textPreview":"For beginners: learn the chain first, then learn the commands.","textChars":62,"textLines":1,"bbox":[70,620,980,28]}
+{"kind":"notes","id":"nt/to5z6t","slide":11,"text":""}
