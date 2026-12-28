@@ -8,7 +8,7 @@ integration with its own required option.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 from ..base import IntegrationOption, MarkdownIntegration
 from ..manifest import IntegrationManifest
@@ -18,14 +18,14 @@ class GenericIntegration(MarkdownIntegration):
     """Integration for user-specified (generic) agents."""
 
     key = "generic"
-    config = {
+    config: ClassVar[dict[str, Any]] = {
         "name": "Generic (bring your own agent)",
         "folder": None,  # Set dynamically from --commands-dir
         "commands_subdir": "commands",
         "install_url": None,
         "requires_cli": False,
     }
-    registrar_config = {
+    registrar_config: ClassVar[dict[str, Any]] = {
         "dir": "",  # Set dynamically from --commands-dir
         "format": "markdown",
         "args": "$ARGUMENTS",

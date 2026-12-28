@@ -2,15 +2,17 @@
 from __future__ import annotations
 
 import json
-import json5
 import os
 import shutil
 import stat
 import subprocess  # nosec B404
 import tempfile
-import yaml
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
+
+import json5
+import yaml
+
 from ._console import console
 
 CLAUDE_LOCAL_PATH = Path.home() / ".claude" / "local" / "claude"
@@ -120,11 +122,10 @@ def check_tool(tool: str, tracker=None) -> bool:
     #   1. ~/.claude/local/claude          (after `claude migrate-installer`)
     #   2. ~/.claude/local/node_modules/.bin/claude  (npm-local install, e.g. via nvm)
     # Neither path may be on the system PATH, so we check them explicitly.
-    if tool == "claude":
-        if CLAUDE_LOCAL_PATH.is_file() or CLAUDE_NPM_LOCAL_PATH.is_file():
-            if tracker:
-                tracker.complete(tool, "available")
-            return True
+    if tool == "claude" and (CLAUDE_LOCAL_PATH.is_file() or CLAUDE_NPM_LOCAL_PATH.is_file()):
+        if tracker:
+            tracker.complete(tool, "available")
+        return True
 
     # Per-integration executable resolution.
     if tool == "kiro-cli":
@@ -209,7 +210,7 @@ def handle_vscode_settings(sub_item, dest_file, rel_path, verbose=False, tracker
             shutil.copy2(sub_item, dest_file)
             log("Copied (no existing settings.json):", "blue")
 
-    except Exception as e:
+    except (OSError, ValueError, TypeError, RecursionError) as e:
         log(f"Warning: Could not merge settings: {e}", "yellow")
         if not dest_file.exists():
             shutil.copy2(sub_item, dest_file)
@@ -245,7 +246,7 @@ def merge_json_files(existing_path: Path, new_content: Any, verbose: bool = Fals
         except FileNotFoundError:
             # Handle race condition where file is deleted after exists() check
             exists = False
-        except Exception as e:
+        except (OSError, ValueError, TypeError, RecursionError) as e:
             if verbose:
                 console.print(f"[yellow]Warning: Could not read or parse existing JSON in {existing_path.name} ({e}).[/yellow]")
             # Skip merge to preserve existing file if unparseable or inaccessible (e.g. PermissionError)

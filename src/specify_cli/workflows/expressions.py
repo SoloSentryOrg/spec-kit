@@ -11,6 +11,7 @@ import json
 import re
 from typing import Any
 
+from .._errors import InvalidInputTypeError
 
 # The filters the expression evaluator recognizes. Used to tell a
 # *registered* filter used in an unsupported form (e.g. `| join` with no
@@ -80,7 +81,7 @@ def _filter_from_json(value: Any) -> Any:
     passing the unparsed value through would hide it.
     """
     if not isinstance(value, str):
-        raise ValueError(
+        raise InvalidInputTypeError(
             f"from_json: expected a JSON string, got {type(value).__name__}"
         )
     try:

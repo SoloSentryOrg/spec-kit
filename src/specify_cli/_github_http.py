@@ -10,8 +10,8 @@ through the config-driven helpers in :mod:`specify_cli.authentication.http`.
 
 import os
 import urllib.request
+from collections.abc import Callable
 from fnmatch import fnmatch
-from typing import Callable, Dict, Optional
 from urllib.parse import quote, unquote, urlparse
 
 # GitHub-owned hostnames that should receive the Authorization header.
@@ -39,7 +39,7 @@ def build_github_request(url: str) -> urllib.request.Request:
         ValueError: If ``url`` does not use the ``http`` or ``https`` scheme.
         ValueError: If ``url`` does not include a hostname.
     """
-    headers: Dict[str, str] = {}
+    headers: dict[str, str] = {}
     url = url.strip()
     if not url:
         raise ValueError("url must not be empty")
@@ -68,7 +68,7 @@ def resolve_github_release_asset_api_url(
     open_url_fn: Callable,
     timeout: int = 60,
     github_hosts: tuple[str, ...] = (),
-) -> Optional[str]:
+) -> str | None:
     """Resolve a GitHub release browser-download URL to its REST API asset URL.
 
     Works for public ``github.com`` and for GitHub Enterprise Server (GHES)

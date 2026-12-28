@@ -10,6 +10,7 @@ from __future__ import annotations
 import json as _json
 import re
 from pathlib import Path
+from typing import Annotated
 
 import typer
 
@@ -470,9 +471,12 @@ def bundle_remove(
 
 @bundle_app.command("validate")
 def bundle_validate(
-    path: Path = typer.Option(
-        None, "--path", help="Bundle directory or bundle.yml (default: cwd)"
-    ),
+    path: Annotated[
+        Path | None,
+        typer.Option(
+            "--path", help="Bundle directory or bundle.yml (default: cwd)"
+        ),
+    ] = None,
     offline: bool = typer.Option(
         False,
         "--offline",
@@ -511,10 +515,16 @@ def bundle_validate(
 
 @bundle_app.command("build")
 def bundle_build(
-    path: Path = typer.Option(
-        None, "--path", help="Bundle directory (default: cwd)"
-    ),
-    output: Path = typer.Option(None, "--output", help="Output directory for the artifact"),
+    path: Annotated[
+        Path | None,
+        typer.Option(
+            "--path", help="Bundle directory (default: cwd)"
+        ),
+    ] = None,
+    output: Annotated[
+        Path | None,
+        typer.Option("--output", help="Output directory for the artifact"),
+    ] = None,
 ) -> None:
     """Produce a single versioned distributable artifact (.zip)."""
     try:
@@ -807,8 +817,8 @@ def _download_remote_manifest(entry_id: str, url: str):
 
     import yaml as _yaml
 
-    from ...authentication.http import github_provider_hosts, open_url
     from ..._github_http import resolve_github_release_asset_api_url
+    from ...authentication.http import github_provider_hosts, open_url
     from ...bundler.models.manifest import BundleManifest
 
     def _validate_redirect(old_url: str, new_url: str) -> None:
@@ -850,7 +860,7 @@ def _download_remote_manifest(entry_id: str, url: str):
             raw = resp.read()
     except BundlerError:
         raise
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         # Report the original catalog URL so users know which entry to fix,
         # and include the resolved URL when it differs for easier debugging.
         raise BundlerError(
@@ -876,7 +886,7 @@ def _download_remote_manifest(entry_id: str, url: str):
                 # handling above.
                 try:
                     manifest = _local_manifest_source(str(artifact))
-                except Exception as exc:  # noqa: BLE001
+                except Exception as exc:
                     raise BundlerError(
                         f"Downloaded artifact for bundle '{entry_id}' from "
                         f"{_source_desc} is not a valid bundle: {exc}"
@@ -901,7 +911,7 @@ def _download_remote_manifest(entry_id: str, url: str):
             f"Downloaded content for bundle '{entry_id}' from {_source_desc} "
             f"is not valid YAML: {exc}"
         ) from exc
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise BundlerError(
             f"Failed to parse downloaded bundle '{entry_id}' from "
             f"{_source_desc}: {exc}"
