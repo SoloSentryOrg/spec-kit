@@ -99,21 +99,19 @@ def _integration_content(
     commands_dir = f"{folder}{template.commands_subdir}"
     return f'''"""{display_name} integration."""
 
-from typing import Any, ClassVar
-
 from ..base import {template.base_class}
 
 
 class {class_name}({template.base_class}):
     key = "{key}"
-    config: ClassVar[dict[str, Any]] = {{
+    config = {{
         "name": "{display_name}",
         "folder": "{folder}",
         "commands_subdir": "{template.commands_subdir}",
         "install_url": None,
         "requires_cli": False,
     }}
-    registrar_config: ClassVar[dict[str, Any]] = {{
+    registrar_config = {{
         "dir": "{commands_dir}",
         "format": "{template.registrar_format}",
         "args": "{template.args}",

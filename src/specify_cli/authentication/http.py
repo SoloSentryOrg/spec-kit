@@ -13,18 +13,13 @@ from __future__ import annotations
 
 import urllib.error
 import urllib.request
-from collections.abc import Callable
 from fnmatch import fnmatch
+from typing import Callable
 from urllib.parse import urlparse
 
-from .._errors import InvalidInputTypeError
 from . import get_provider
-from .config import (
-    AuthConfigEntry,
-    _default_config_path,
-    find_entries_for_url,
-    load_auth_config,
-)
+from .config import AuthConfigEntry, _default_config_path, find_entries_for_url, load_auth_config
+
 
 _config_override: list[AuthConfigEntry] | None = None
 _config_cache: list[AuthConfigEntry] | None = None  # None = not yet loaded
@@ -39,7 +34,7 @@ def _validate_http_url(url: str) -> str:
     the same network-only boundary.
     """
     if not isinstance(url, str):
-        raise InvalidInputTypeError("URL must be a string.")
+        raise ValueError("URL must be a string.")
     if url != url.strip() or any(ord(ch) < 32 or ord(ch) == 127 for ch in url):
         raise ValueError("URL must be an absolute http(s) URL with a hostname.")
     parsed = urlparse(url)

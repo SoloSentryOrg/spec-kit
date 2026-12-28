@@ -31,14 +31,12 @@ def detect_conflicts(
 ) -> ConflictReport:
     report = ConflictReport()
 
-    if (
-        manifest.integration is not None and active_integration
-        and manifest.integration.id != active_integration
-    ):
-        report.integration_clash = (
-            f"Bundle targets integration '{manifest.integration.id}' but the "
-            f"project's active integration is '{active_integration}'."
-        )
+    if manifest.integration is not None and active_integration:
+        if manifest.integration.id != active_integration:
+            report.integration_clash = (
+                f"Bundle targets integration '{manifest.integration.id}' but the "
+                f"project's active integration is '{active_integration}'."
+            )
 
     already: dict[tuple[str, str], str] = {}
     for record in installed:

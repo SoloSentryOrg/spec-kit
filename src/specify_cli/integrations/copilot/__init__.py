@@ -17,7 +17,7 @@ import os
 import shutil
 import warnings
 from pathlib import Path
-from typing import Any, ClassVar
+from typing import Any
 
 from ..base import IntegrationBase, IntegrationOption, SkillsIntegration
 from ..manifest import IntegrationManifest
@@ -76,14 +76,14 @@ class _CopilotSkillsHelper(SkillsIntegration):
     """
 
     key = "copilot"
-    config: ClassVar[dict[str, Any]] = {
+    config = {
         "name": "GitHub Copilot",
         "folder": ".github/",
         "commands_subdir": "skills",
         "install_url": "https://docs.github.com/en/copilot/concepts/agents/copilot-cli/about-copilot-cli",
         "requires_cli": False,
     }
-    registrar_config: ClassVar[dict[str, Any]] = {
+    registrar_config = {
         "dir": ".github/skills",
         "format": "markdown",
         "args": "$ARGUMENTS",
@@ -104,14 +104,14 @@ class CopilotIntegration(IntegrationBase):
     """
 
     key = "copilot"
-    config: ClassVar[dict[str, Any]] = {
+    config = {
         "name": "GitHub Copilot",
         "folder": ".github/",
         "commands_subdir": "agents",
         "install_url": "https://docs.github.com/en/copilot/concepts/agents/copilot-cli/about-copilot-cli",
         "requires_cli": False,
     }
-    registrar_config: ClassVar[dict[str, Any]] = {
+    registrar_config = {
         "dir": ".github/agents",
         "format": "markdown",
         "args": "$ARGUMENTS",
@@ -186,7 +186,8 @@ class CopilotIntegration(IntegrationBase):
         """
         if self._skills_mode:
             stem = command_name
-            stem = stem.removeprefix("speckit.")
+            if stem.startswith("speckit."):
+                stem = stem[len("speckit."):]
             invocation = "/speckit-" + stem.replace(".", "-")
             if args:
                 invocation = f"{invocation} {args}"
@@ -215,7 +216,8 @@ class CopilotIntegration(IntegrationBase):
         import subprocess  # nosec B404
 
         stem = command_name
-        stem = stem.removeprefix("speckit.")
+        if stem.startswith("speckit."):
+            stem = stem[len("speckit."):]
 
         # Detect skills mode from project layout when not set via setup()
         skills_mode = self._skills_mode
@@ -256,7 +258,6 @@ class CopilotIntegration(IntegrationBase):
             try:
                 result = subprocess.run(  # nosec B603
                     cli_args,
-                    check=False,
                     text=True,
                     cwd=cwd,
                 )
@@ -274,7 +275,6 @@ class CopilotIntegration(IntegrationBase):
 
         result = subprocess.run(  # nosec B603
             cli_args,
-            check=False,
             capture_output=True,
             text=True,
             cwd=cwd,

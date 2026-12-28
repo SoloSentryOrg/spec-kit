@@ -8,12 +8,12 @@ which re-fetch from the parent package at call time so test monkeypatching of
 """
 from __future__ import annotations
 
-import logging
 import os
 import shutil
 import tempfile
 import zipfile
 from pathlib import Path
+from typing import Optional
 
 import typer
 import yaml
@@ -21,9 +21,8 @@ from rich.markup import escape as _escape_markup
 from rich.panel import Panel
 from rich.table import Table
 
-from .._assets import get_speckit_version
 from .._console import console
-from .._errors import InvalidInputTypeError, RedactedError
+from .._assets import get_speckit_version
 
 extension_app = typer.Typer(
     name="extension",
@@ -65,7 +64,7 @@ def _load_catalog_command_config(project_root: Path, config_path: Path) -> dict:
     """Load extension catalog CLI config with user-facing shape errors."""
     try:
         config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError, yaml.YAMLError, RecursionError) as e:
+    except Exception as e:
         config_label = _escape_markup(str(_display_project_path(project_root, config_path)))
         console.print(f"[red]Error:[/red] Failed to read {config_label}: {_escape_markup(str(e))}")
         raise typer.Exit(1)
@@ -87,7 +86,7 @@ def _resolve_installed_extension(
     installed_extensions: list,
     command_name: str = "command",
     allow_not_found: bool = False,
-) -> tuple[str | None, str | None]:
+) -> tuple[Optional[str], Optional[str]]:
     """Resolve an extension argument (ID or display name) to an installed extension.
 
     Args:
@@ -145,7 +144,7 @@ def _resolve_catalog_extension(
     argument: str,
     catalog,
     command_name: str = "info",
-) -> tuple[dict | None, Exception | None]:
+) -> tuple[Optional[dict], Optional[Exception]]:
     """Resolve an extension argument (ID or display name) from the catalog.
 
     Args:
@@ -399,19 +398,12 @@ def catalog_remove(
 def extension_add(
     extension: str = typer.Argument(help="Extension name or path"),
     dev: bool = typer.Option(False, "--dev", help="Install from local directory"),
-    from_url: str | None = typer.Option(None, "--from", help="Install from custom URL"),
+    from_url: Optional[str] = typer.Option(None, "--from", help="Install from custom URL"),
     force: bool = typer.Option(False, "--force", help="Overwrite if already installed"),
     priority: int = typer.Option(10, "--priority", help="Resolution priority (lower = higher precedence, default 10)"),
 ):
     """Install an extension."""
-    from . import (
-        REINSTALL_COMMAND,
-        CompatibilityError,
-        ExtensionCatalog,
-        ExtensionError,
-        ExtensionManager,
-        ValidationError,
-    )
+    from . import ExtensionManager, ExtensionCatalog, ExtensionError, ValidationError, CompatibilityError, REINSTALL_COMMAND
 
     project_root = _require_specify_project()
     # Validate priority
@@ -733,8 +725,8 @@ def extension_remove(
 @extension_app.command("search")
 def extension_search(
     query: str = typer.Argument(None, help="Search query (optional)"),
-    tag: str | None = typer.Option(None, "--tag", help="Filter by tag"),
-    author: str | None = typer.Option(None, "--author", help="Filter by author"),
+    tag: Optional[str] = typer.Option(None, "--tag", help="Filter by tag"),
+    author: Optional[str] = typer.Option(None, "--author", help="Filter by author"),
     verified: bool = typer.Option(False, "--verified", help="Show only verified extensions"),
 ):
     """Search for available extensions in catalog."""
@@ -1010,17 +1002,16 @@ def extension_update(
     extension: str = typer.Argument(None, help="Extension ID or name to update (or all)"),
 ):
     """Update extension(s) to latest version."""
-    from packaging import version as pkg_version
-
     from . import (
-        CommandRegistrar,
+        ExtensionManager,
         ExtensionCatalog,
         ExtensionError,
-        ExtensionManager,
-        HookExecutor,
         ValidationError,
+        CommandRegistrar,
+        HookExecutor,
         normalize_priority,
     )
+    from packaging import version as pkg_version
 
     project_root = _require_specify_project()
     manager = ExtensionManager(project_root)
@@ -1116,9 +1107,7 @@ def extension_update(
         failed_updates = []
         registrar = CommandRegistrar()
         hook_executor = HookExecutor(project_root)
-        from ..agents import (
-            CommandRegistrar as _AgentReg,  # used in backup and rollback paths
-        )
+        from ..agents import CommandRegistrar as _AgentReg  # used in backup and rollback paths
 
         # UNSET sentinel: backup not yet captured (exception before backup step)
         UNSET = object()
@@ -1240,12 +1229,12 @@ def extension_update(
                         if manifest_data is None:
                             raise ValueError("Downloaded extension archive is missing 'extension.yml'")
                         if not isinstance(manifest_data, dict):
-                            raise InvalidInputTypeError(
+                            raise ValueError(
                                 "Invalid extension manifest in downloaded archive: expected YAML mapping"
                             )
                         extension_data = manifest_data.get("extension", {})
                         if not isinstance(extension_data, dict):
-                            raise InvalidInputTypeError(
+                            raise ValueError(
                                 "Invalid extension manifest in downloaded archive: expected 'extension' mapping"
                             )
 
@@ -1319,9 +1308,6 @@ def extension_update(
             except KeyboardInterrupt:
                 raise
             except Exception as e:
-                logging.getLogger(__name__).debug(
-                    "Extension update failed", exc_info=RedactedError(e)
-                )
                 console.print(f"   [red]✗[/red] Failed: {_escape_markup(str(e))}")
                 failed_updates.append((ext_name, str(e)))
 
@@ -1419,12 +1405,10 @@ def extension_update(
                                 modified = True
 
                         # 2. Restore installed list in extensions.yml
-                        if (
-                            backup_installed is not UNSET
-                            and config.get("installed") != backup_installed
-                        ):
-                            config["installed"] = backup_installed
-                            modified = True
+                        if backup_installed is not UNSET:
+                            if config.get("installed") != backup_installed:
+                                config["installed"] = backup_installed
+                                modified = True
 
                         if modified:
                             hook_executor.save_project_config(config)
@@ -1438,9 +1422,6 @@ def extension_update(
                     if backup_base.exists():
                         shutil.rmtree(backup_base)
                 except Exception as rollback_error:
-                    logging.getLogger(__name__).debug(
-                        "Extension rollback failed", exc_info=RedactedError(rollback_error)
-                    )
                     console.print(f"   [red]✗[/red] Rollback failed: {_escape_markup(str(rollback_error))}")
                     console.print(f"   [dim]Backup preserved at: {_escape_markup(str(backup_base))}[/dim]")
 

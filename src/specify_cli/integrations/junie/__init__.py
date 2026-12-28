@@ -1,20 +1,18 @@
 """Junie integration (JetBrains)."""
 
-from typing import Any, ClassVar
-
 from ..base import MarkdownIntegration
 
 
 class JunieIntegration(MarkdownIntegration):
     key = "junie"
-    config: ClassVar[dict[str, Any]] = {
+    config = {
         "name": "Junie",
         "folder": ".junie/",
         "commands_subdir": "commands",
         "install_url": "https://junie.jetbrains.com/",
         "requires_cli": True,
     }
-    registrar_config: ClassVar[dict[str, Any]] = {
+    registrar_config = {
         "dir": ".junie/commands",
         "format": "markdown",
         "args": "$ARGUMENTS",

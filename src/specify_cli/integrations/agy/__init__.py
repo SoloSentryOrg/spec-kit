@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import TYPE_CHECKING, Any
 
 from ..base import SkillsIntegration
 
@@ -29,14 +29,14 @@ class AgyIntegration(SkillsIntegration):
     """Integration for Antigravity IDE."""
 
     key = "agy"
-    config: ClassVar[dict[str, Any]] = {
+    config = {
         "name": "Antigravity",
         "folder": ".agents/",
         "commands_subdir": "skills",
         "install_url": "https://antigravity.google/",
         "requires_cli": True,
     }
-    registrar_config: ClassVar[dict[str, Any]] = {
+    registrar_config = {
         "dir": ".agents/skills",
         "format": "markdown",
         "args": "$ARGUMENTS",

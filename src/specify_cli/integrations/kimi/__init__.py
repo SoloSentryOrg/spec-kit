@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import shutil
 from pathlib import Path
-from typing import Any, ClassVar
+from typing import Any
 
 from ..base import IntegrationOption, SkillsIntegration
 from ..manifest import IntegrationManifest
@@ -23,14 +23,14 @@ class KimiIntegration(SkillsIntegration):
     """Integration for Kimi Code CLI (Moonshot AI)."""
 
     key = "kimi"
-    config: ClassVar[dict[str, Any]] = {
+    config = {
         "name": "Kimi Code",
         "folder": ".kimi-code/",
         "commands_subdir": "skills",
         "install_url": "https://code.kimi.com/",
         "requires_cli": True,
     }
-    registrar_config: ClassVar[dict[str, Any]] = {
+    registrar_config = {
         "dir": ".kimi-code/skills",
         "format": "markdown",
         "args": "$ARGUMENTS",
@@ -49,7 +49,8 @@ class KimiIntegration(SkillsIntegration):
         time and in rendered hook invocations.
         """
         stem = command_name
-        stem = stem.removeprefix("speckit.")
+        if stem.startswith("speckit."):
+            stem = stem[len("speckit.") :]
 
         invocation = "/skill:speckit-" + stem.replace(".", "-")
         if args:
@@ -327,11 +328,11 @@ def _is_speckit_generated_skill(skill_dir: Path) -> bool:
     if len(parts) < 3:
         return False
 
-    import yaml
-
     try:
+        import yaml
+
         frontmatter = yaml.safe_load(parts[1])
-    except (yaml.YAMLError, ValueError, RecursionError):
+    except Exception:
         return False
 
     if not isinstance(frontmatter, dict):

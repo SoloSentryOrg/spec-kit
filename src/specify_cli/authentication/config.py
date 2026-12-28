@@ -15,8 +15,6 @@ from fnmatch import fnmatch
 from pathlib import Path
 from urllib.parse import urlparse
 
-from .._errors import InvalidInputTypeError
-
 
 @dataclass(frozen=True)
 class AuthConfigEntry:
@@ -93,16 +91,16 @@ def load_auth_config(
     raw = json.loads(config_path.read_text(encoding="utf-8"))
 
     if not isinstance(raw, dict):
-        raise InvalidInputTypeError(f"auth.json must be a JSON object, got {type(raw).__name__}")
+        raise ValueError(f"auth.json must be a JSON object, got {type(raw).__name__}")
 
     providers_raw = raw.get("providers")
     if not isinstance(providers_raw, list):
-        raise InvalidInputTypeError("auth.json must contain a 'providers' array")
+        raise ValueError("auth.json must contain a 'providers' array")
 
     entries: list[AuthConfigEntry] = []
     for i, entry_raw in enumerate(providers_raw):
         if not isinstance(entry_raw, dict):
-            raise InvalidInputTypeError(f"providers[{i}]: must be a JSON object")
+            raise ValueError(f"providers[{i}]: must be a JSON object")
 
         hosts = entry_raw.get("hosts")
         if not isinstance(hosts, list) or not hosts:

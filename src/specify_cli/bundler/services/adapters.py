@@ -152,7 +152,7 @@ def _http_get_json(source_id: str, url: str) -> dict:
             raw = response.read().decode("utf-8")
     except BundlerError:
         raise
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         raise BundlerError(f"Failed to fetch catalog from {url}: {exc}") from exc
     return loads_json(raw, origin=final_url)
 

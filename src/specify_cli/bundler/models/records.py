@@ -7,7 +7,7 @@ that bundle's components and never collateral (FR-022, SC-004).
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -33,7 +33,7 @@ class InstalledBundleRecord:
         version: str,
         components: list[ComponentRef],
         installed_at: str | None = None,
-    ) -> InstalledBundleRecord:
+    ) -> "InstalledBundleRecord":
         return cls(
             bundle_id=bundle_id,
             version=version,
@@ -52,7 +52,7 @@ class InstalledBundleRecord:
         }
 
     @classmethod
-    def from_dict(cls, data: Any) -> InstalledBundleRecord:
+    def from_dict(cls, data: Any) -> "InstalledBundleRecord":
         if not isinstance(data, dict):
             raise BundlerError("Each installed-bundle record must be a mapping.")
         components_raw = data.get("contributed_components") or []
@@ -226,4 +226,4 @@ def _parse_priority(raw: Any) -> int | None:
 
 
 def _utc_now() -> str:
-    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")

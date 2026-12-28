@@ -1,8 +1,7 @@
 """Kiro CLI integration."""
 
-from typing import Any, ClassVar
-
 from ..base import MarkdownIntegration
+
 
 # Kiro CLI file-based prompts do NOT support any argument-substitution syntax,
 # so a raw "$ARGUMENTS" token would reach the model verbatim and break the
@@ -14,14 +13,14 @@ _KIRO_ARG_FALLBACK = "(the user will provide the argument in this conversation)"
 
 class KiroCliIntegration(MarkdownIntegration):
     key = "kiro-cli"
-    config: ClassVar[dict[str, Any]] = {
+    config = {
         "name": "Kiro CLI",
         "folder": ".kiro/",
         "commands_subdir": "prompts",
         "install_url": "https://kiro.dev/docs/cli/",
         "requires_cli": True,
     }
-    registrar_config: ClassVar[dict[str, Any]] = {
+    registrar_config = {
         "dir": ".kiro/prompts",
         "format": "markdown",
         "args": _KIRO_ARG_FALLBACK,

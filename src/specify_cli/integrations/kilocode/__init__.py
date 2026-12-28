@@ -1,20 +1,18 @@
 """Kilo Code integration."""
 
-from typing import Any, ClassVar
-
 from ..base import MarkdownIntegration
 
 
 class KilocodeIntegration(MarkdownIntegration):
     key = "kilocode"
-    config: ClassVar[dict[str, Any]] = {
+    config = {
         "name": "Kilo Code",
         "folder": ".kilocode/",
         "commands_subdir": "workflows",
         "install_url": None,
         "requires_cli": False,
     }
-    registrar_config: ClassVar[dict[str, Any]] = {
+    registrar_config = {
         "dir": ".kilocode/workflows",
         "format": "markdown",
         "args": "$ARGUMENTS",

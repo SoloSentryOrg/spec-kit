@@ -7,7 +7,6 @@ layer, not out of it, to avoid circular imports.
 """
 from __future__ import annotations
 
-import logging
 import sys
 from collections.abc import Callable
 
@@ -85,8 +84,8 @@ class StepTracker:
         if self._refresh_cb:
             try:
                 self._refresh_cb()
-            except (OSError, RuntimeError, ValueError) as exc:
-                logging.getLogger(__name__).debug("Progress refresh failed (%s)", type(exc).__name__)
+            except Exception:  # nosec B110
+                pass
 
     def render(self):
         tree = Tree(f"[cyan]{self.title}[/cyan]", guide_style="grey50")

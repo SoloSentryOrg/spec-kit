@@ -1,27 +1,26 @@
 """specify integration switch / upgrade command handlers."""
 from __future__ import annotations
 
-import logging
 import os
 from pathlib import PurePath
 
 import typer
 
 from .._console import console
-from .._errors import RedactedError
 from ..integration_runtime import (
     invoke_separator_for_integration as _invoke_separator_for_integration,
+    with_integration_setting as _with_integration_setting,
 )
-from ..integration_runtime import with_integration_setting as _with_integration_setting
-from ..integration_state import dedupe_integration_keys as _dedupe_integration_keys
-from ..integration_state import default_integration_key as _default_integration_key
 from ..integration_state import (
+    dedupe_integration_keys as _dedupe_integration_keys,
+    default_integration_key as _default_integration_key,
     installed_integration_keys as _installed_integration_keys,
+    integration_settings as _integration_settings,
 )
-from ..integration_state import integration_settings as _integration_settings
 from ._commands import integration_app
 from ._helpers import (
     _MANIFEST_READ_ERRORS,
+    _SharedTemplateRefreshError,
     _clear_init_options_for_integration,
     _cli_error_detail,
     _cli_phase_label,
@@ -35,7 +34,6 @@ from ._helpers import (
     _resolve_script_type,
     _set_default_integration,
     _set_default_integration_or_exit,
-    _SharedTemplateRefreshError,
     _unregister_extensions_for_agent,
     _update_init_options_for_integration,
     _write_integration_json,
@@ -51,13 +49,9 @@ def integration_switch(
     integration_options: str | None = typer.Option(None, "--integration-options", help='Options for the target integration'),
 ):
     """Switch from the current integration to a different one."""
-    from .. import (
-        _install_shared_infra_or_exit,
-        _print_cli_warning,
-        _require_specify_project,
-    )
     from . import INTEGRATION_REGISTRY, get_integration
     from .manifest import IntegrationManifest
+    from .. import _print_cli_warning, _require_specify_project, _install_shared_infra_or_exit
 
     project_root = _require_specify_project()
     target_integration = get_integration(target)
@@ -283,9 +277,6 @@ def integration_switch(
         try:
             target_integration.teardown(project_root, manifest, force=True)
         except Exception as rollback_err:
-            logging.getLogger(__name__).debug(
-                "Integration rollback failed", exc_info=RedactedError(rollback_err)
-            )
             # Suppress so the original setup error remains the primary failure
             _print_cli_warning(
                 "rollback",
@@ -326,7 +317,7 @@ def integration_switch(
             f"[red]Error:[/red] Failed to {_cli_phase_label('install', 'integration', target)} "
             f"during switch: {_cli_error_detail(exc)}"
         )
-        raise typer.Exit(1) from exc
+        raise typer.Exit(1)
 
     # Re-register extension commands for the new agent so previously-installed
     # extensions are available in it. Done after the try/except (the switch has
@@ -353,13 +344,9 @@ def integration_upgrade(
     Compares manifest hashes to detect locally modified files and
     blocks the upgrade unless --force is used.
     """
-    from .. import (
-        _install_shared_infra,
-        _install_shared_infra_or_exit,
-        _require_specify_project,
-    )
     from . import get_integration
     from .manifest import IntegrationManifest
+    from .. import _require_specify_project, _install_shared_infra_or_exit, _install_shared_infra
 
     project_root = _require_specify_project()
     current = _read_integration_json(project_root)
@@ -485,7 +472,7 @@ def integration_upgrade(
         console.print(f"[red]Error:[/red] Failed to {_cli_phase_label('upgrade', 'integration', key)}.")
         console.print(f"[dim]Details:[/dim] {_cli_error_detail(exc)}")
         console.print("[yellow]The previous integration files may still be in place.[/yellow]")
-        raise typer.Exit(1) from exc
+        raise typer.Exit(1)
 
     # Phase 2: Remove stale files from old manifest that are not in the new one
     old_files = old_manifest.files

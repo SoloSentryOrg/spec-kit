@@ -85,14 +85,14 @@ class BundleManifest:
     # -- construction ---------------------------------------------------------
 
     @classmethod
-    def from_file(cls, path: Path) -> BundleManifest:
+    def from_file(cls, path: Path) -> "BundleManifest":
         data = load_yaml(path)
         manifest = cls.from_dict(data)
         manifest.source_path = Path(path)
         return manifest
 
     @classmethod
-    def from_dict(cls, data: Any) -> BundleManifest:
+    def from_dict(cls, data: Any) -> "BundleManifest":
         if not isinstance(data, dict):
             raise BundlerError("Manifest must be a YAML mapping at the top level.")
 

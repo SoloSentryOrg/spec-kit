@@ -13,7 +13,7 @@ import os
 import re
 import sys
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Any
 
 import typer
 import yaml
@@ -304,12 +304,9 @@ def _stdout_to_stderr_when(active: bool):
 @workflow_app.command("run")
 def workflow_run(
     source: str = typer.Argument(..., help="Workflow ID or YAML file path"),
-    input_values: Annotated[
-        list[str] | None,
-        typer.Option(
-            "--input", "-i", help="Input values as key=value pairs"
-        ),
-    ] = None,
+    input_values: list[str] | None = typer.Option(
+        None, "--input", "-i", help="Input values as key=value pairs"
+    ),
     json_output: bool = typer.Option(
         False,
         "--json",
@@ -370,7 +367,7 @@ def workflow_run(
         raise typer.Exit(1)
     except Exception as exc:
         console.print(f"[red]Workflow failed:[/red] {exc}")
-        raise typer.Exit(1) from exc
+        raise typer.Exit(1)
 
     if json_output:
         _emit_workflow_json(_workflow_run_payload(state))
@@ -395,12 +392,9 @@ def workflow_run(
 @workflow_app.command("resume")
 def workflow_resume(
     run_id: str = typer.Argument(..., help="Run ID to resume"),
-    input_values: Annotated[
-        list[str] | None,
-        typer.Option(
-            "--input", "-i", help="Updated input values as key=value pairs"
-        ),
-    ] = None,
+    input_values: list[str] | None = typer.Option(
+        None, "--input", "-i", help="Updated input values as key=value pairs"
+    ),
     json_output: bool = typer.Option(
         False,
         "--json",
@@ -430,7 +424,7 @@ def workflow_resume(
         raise typer.Exit(1)
     except Exception as exc:
         console.print(f"[red]Resume failed:[/red] {exc}")
-        raise typer.Exit(1) from exc
+        raise typer.Exit(1)
 
     if json_output:
         _emit_workflow_json(_workflow_run_payload(state))
@@ -574,7 +568,7 @@ def workflow_add(
     source: str = typer.Argument(..., help="Workflow ID, URL, or local path"),
 ):
     """Install a workflow from catalog, URL, or local path."""
-    from .catalog import WorkflowCatalog, WorkflowCatalogError, WorkflowRegistry
+    from .catalog import WorkflowCatalog, WorkflowRegistry, WorkflowCatalogError
     from .engine import WorkflowDefinition
 
     project_root = _require_specify_project()
@@ -618,10 +612,9 @@ def workflow_add(
         console.print(f"[green]✓[/green] Workflow '{definition.name}' ({definition.id}) installed")
 
     # Try as URL (http/https)
-    if source.startswith(("http://", "https://")):
+    if source.startswith("http://") or source.startswith("https://"):
         from ipaddress import ip_address
         from urllib.parse import urlparse
-
         from specify_cli.authentication.http import open_url as _open_url
 
         parsed_src = urlparse(source)
@@ -637,12 +630,8 @@ def workflow_add(
             console.print("[red]Error:[/red] Only HTTPS URLs are allowed, except HTTP for localhost.")
             raise typer.Exit(1)
 
-        from specify_cli._github_http import (
-            resolve_github_release_asset_api_url as _resolve_gh_asset,
-        )
-        from specify_cli.authentication.http import (
-            github_provider_hosts as _github_provider_hosts,
-        )
+        from specify_cli._github_http import resolve_github_release_asset_api_url as _resolve_gh_asset
+        from specify_cli.authentication.http import github_provider_hosts as _github_provider_hosts
 
         _wf_url_extra_headers = None
         _resolved_wf_url = _resolve_gh_asset(
@@ -675,7 +664,7 @@ def workflow_add(
             raise
         except Exception as exc:
             console.print(f"[red]Error:[/red] Failed to download workflow: {exc}")
-            raise typer.Exit(1) from exc
+            raise typer.Exit(1)
         try:
             _validate_and_install_local(tmp_path, source)
         finally:
@@ -746,13 +735,9 @@ def workflow_add(
     workflow_file = workflow_dir / "workflow.yml"
 
     try:
-        from specify_cli._github_http import (
-            resolve_github_release_asset_api_url as _resolve_gh_asset,
-        )
-        from specify_cli.authentication.http import (
-            github_provider_hosts as _github_provider_hosts,
-        )
         from specify_cli.authentication.http import open_url as _open_url
+        from specify_cli.authentication.http import github_provider_hosts as _github_provider_hosts
+        from specify_cli._github_http import resolve_github_release_asset_api_url as _resolve_gh_asset
 
         _wf_cat_extra_headers = None
         _resolved_workflow_url = _resolve_gh_asset(
@@ -789,7 +774,7 @@ def workflow_add(
             import shutil
             shutil.rmtree(workflow_dir, ignore_errors=True)
         console.print(f"[red]Error:[/red] Failed to install workflow '{source}' from catalog: {exc}")
-        raise typer.Exit(1) from exc
+        raise typer.Exit(1)
 
     # Validate the downloaded workflow before registering
     try:
@@ -931,7 +916,7 @@ def workflow_info(
     workflow_id: str = typer.Argument(..., help="Workflow ID"),
 ):
     """Show workflow details and step graph."""
-    from .catalog import WorkflowCatalog, WorkflowCatalogError, WorkflowRegistry
+    from .catalog import WorkflowCatalog, WorkflowRegistry, WorkflowCatalogError
     from .engine import WorkflowEngine
 
     project_root = _require_specify_project()
@@ -1134,7 +1119,8 @@ def _validate_step_id_or_exit(step_id: str) -> None:
         or "\\" in step_id
         or step_id in (".", "..")
         or step_id.startswith(".")
-        or step_id.endswith((".", " "))
+        or step_id.endswith(".")
+        or step_id.endswith(" ")
         or step_id.lower() in _RESERVED_STEP_IDS
         or stem in _WINDOWS_RESERVED_NAMES
         or any(c in _WINDOWS_INVALID_CHARS for c in step_id)
@@ -1184,12 +1170,7 @@ def workflow_step_add(
     step_id: str = typer.Argument(..., help="Step type ID from catalog"),
 ):
     """Install a custom step type from the step catalog."""
-    from .catalog import (
-        StepCatalog,
-        StepCatalogError,
-        StepRegistry,
-        StepValidationError,
-    )
+    from .catalog import StepCatalog, StepCatalogError, StepRegistry, StepValidationError
 
     project_root = _require_specify_project()
 
@@ -1248,7 +1229,6 @@ def workflow_step_add(
             raise typer.Exit(1)
 
     from urllib.parse import urlparse
-
     from specify_cli.authentication.http import open_url as _open_url
 
     def _safe_fetch(url: str) -> bytes:
@@ -1311,7 +1291,7 @@ def workflow_step_add(
             init_py_content = _safe_fetch(init_url)
         except Exception as exc:
             console.print(f"[red]Error:[/red] Failed to download step files: {exc}")
-            raise typer.Exit(1) from exc
+            raise typer.Exit(1)
 
         # Validate step.yml
         try:
@@ -1320,7 +1300,7 @@ def workflow_step_add(
             meta = _yaml.safe_load(step_yml_content.decode("utf-8")) or {}
         except Exception as exc:
             console.print(f"[red]Error:[/red] Invalid step.yml: {exc}")
-            raise typer.Exit(1) from exc
+            raise typer.Exit(1)
 
         if not isinstance(meta, dict):
             console.print("[red]Error:[/red] step.yml must be a YAML mapping")
@@ -1406,7 +1386,7 @@ def workflow_step_add(
                 console.print(
                     f"[red]Error:[/red] Failed to download extra file '{rel_path}': {exc}"
                 )
-                raise typer.Exit(1) from exc
+                raise typer.Exit(1)
             try:
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(file_content)

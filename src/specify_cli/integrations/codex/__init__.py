@@ -6,8 +6,6 @@ Commands are deprecated; ``--skills`` defaults to ``True``.
 
 from __future__ import annotations
 
-from typing import Any, ClassVar
-
 from ..base import IntegrationOption, SkillsIntegration
 
 
@@ -15,14 +13,14 @@ class CodexIntegration(SkillsIntegration):
     """Integration for OpenAI Codex CLI."""
 
     key = "codex"
-    config: ClassVar[dict[str, Any]] = {
+    config = {
         "name": "Codex CLI",
         "folder": ".agents/",
         "commands_subdir": "skills",
         "install_url": "https://github.com/openai/codex",
         "requires_cli": True,
     }
-    registrar_config: ClassVar[dict[str, Any]] = {
+    registrar_config = {
         "dir": ".agents/skills",
         "format": "markdown",
         "args": "$ARGUMENTS",

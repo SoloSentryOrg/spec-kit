@@ -18,18 +18,18 @@ import tempfile
 import threading
 import uuid
 from concurrent.futures import Future, ThreadPoolExecutor
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import yaml
 
-from .._errors import InvalidInputTypeError
 from ..integration_state import (
     default_integration_key,
     try_read_integration_json,
 )
 from .base import RunStatus, StepContext, StepResult, StepStatus
+
 
 # -- Workflow Definition --------------------------------------------------
 
@@ -82,7 +82,7 @@ class WorkflowDefinition:
             data = yaml.safe_load(f)
         if not isinstance(data, dict):
             msg = f"Workflow YAML must be a mapping, got {type(data).__name__}."
-            raise InvalidInputTypeError(msg)
+            raise ValueError(msg)
         return cls(data, source_path=path)
 
     @classmethod
@@ -91,7 +91,7 @@ class WorkflowDefinition:
         data = yaml.safe_load(content)
         if not isinstance(data, dict):
             msg = f"Workflow YAML must be a mapping, got {type(data).__name__}."
-            raise InvalidInputTypeError(msg)
+            raise ValueError(msg)
         return cls(data)
 
 
@@ -345,7 +345,7 @@ def _validate_steps(
         # Validate switch cases
         cases = step_config.get("cases")
         if isinstance(cases, dict):
-            for case_steps in cases.values():
+            for _case_key, case_steps in cases.items():
                 if isinstance(case_steps, list):
                     _validate_steps(case_steps, seen_ids, errors)
 
@@ -428,7 +428,7 @@ class RunState:
         # append_log is never called while _lock is held, the two never nest.
         self._log_lock = threading.Lock()
         self.inputs: dict[str, Any] = {}
-        self.created_at = datetime.now(UTC).isoformat()
+        self.created_at = datetime.now(timezone.utc).isoformat()
         self.updated_at = self.created_at
         self.log_entries: list[dict[str, Any]] = []
 
@@ -472,7 +472,7 @@ class RunState:
         with self._lock:
             # Stamp updated_at inside the lock so the timestamp matches the
             # snapshot this thread serializes (concurrent savers don't race it).
-            self.updated_at = datetime.now(UTC).isoformat()
+            self.updated_at = datetime.now(timezone.utc).isoformat()
             state_data = {
                 "run_id": self.run_id,
                 "workflow_id": self.workflow_id,
@@ -554,7 +554,7 @@ class RunState:
         Held under ``_log_lock`` so concurrent fan-out workers serialize their
         list append and ``log.jsonl`` write rather than interleaving lines.
         """
-        entry["timestamp"] = datetime.now(UTC).isoformat()
+        entry["timestamp"] = datetime.now(timezone.utc).isoformat()
         runs_dir = self.runs_dir
         runs_dir.mkdir(parents=True, exist_ok=True)
         with self._log_lock:
@@ -1301,13 +1301,14 @@ class WorkflowEngine:
             elif not isinstance(value, bool):
                 msg = f"Input {name!r} expected a boolean, got {value!r}."
                 raise ValueError(msg)
-        # Without this, ``type: string`` accepts any Python value
-        # (numbers, lists, dicts) because nothing else rejects it —
-        # YAML ``default: 5`` would slip through. Require an actual
-        # string so authoring mistakes fail at resolve time.
-        elif input_type == "string" and not isinstance(value, str):
-            msg = f"Input {name!r} expected a string, got {value!r}."
-            raise ValueError(msg)
+        elif input_type == "string":
+            # Without this, ``type: string`` accepts any Python value
+            # (numbers, lists, dicts) because nothing else rejects it —
+            # YAML ``default: 5`` would slip through. Require an actual
+            # string so authoring mistakes fail at resolve time.
+            if not isinstance(value, str):
+                msg = f"Input {name!r} expected a string, got {value!r}."
+                raise ValueError(msg)
 
         if enum_values is not None and value not in enum_values:
             msg = (

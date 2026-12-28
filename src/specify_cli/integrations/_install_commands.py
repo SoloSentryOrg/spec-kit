@@ -1,24 +1,22 @@
 """specify integration install / uninstall command handlers."""
 from __future__ import annotations
 
-import logging
 import os
 
 import typer
 
 from .._console import console
-from .._errors import RedactedError
 from .._utils import _display_project_path
 from ..integration_runtime import (
     invoke_separator_for_integration as _invoke_separator_for_integration,
+    with_integration_setting as _with_integration_setting,
 )
-from ..integration_runtime import with_integration_setting as _with_integration_setting
-from ..integration_state import dedupe_integration_keys as _dedupe_integration_keys
-from ..integration_state import default_integration_key as _default_integration_key
 from ..integration_state import (
+    dedupe_integration_keys as _dedupe_integration_keys,
+    default_integration_key as _default_integration_key,
     installed_integration_keys as _installed_integration_keys,
+    integration_settings as _integration_settings,
 )
-from ..integration_state import integration_settings as _integration_settings
 from ._commands import integration_app
 from ._helpers import (
     _MANIFEST_READ_ERRORS,
@@ -45,9 +43,9 @@ def integration_install(
     integration_options: str | None = typer.Option(None, "--integration-options", help='Options for the integration (e.g. --integration-options="--commands-dir .myagent/cmds")'),
 ):
     """Install an integration into an existing project."""
-    from .. import _install_shared_infra_or_exit, _require_specify_project
     from . import INTEGRATION_REGISTRY, get_integration
     from .manifest import IntegrationManifest
+    from .. import _require_specify_project, _install_shared_infra_or_exit
 
     project_root = _require_specify_project()
     integration = get_integration(key)
@@ -169,9 +167,6 @@ def integration_install(
         try:
             integration.teardown(project_root, manifest, force=True)
         except Exception as rollback_err:
-            logging.getLogger(__name__).debug(
-                "Integration rollback failed", exc_info=RedactedError(rollback_err)
-            )
             # Suppress so the original setup error remains the primary failure
             from .. import _print_cli_warning
             _print_cli_warning(
@@ -191,7 +186,7 @@ def integration_install(
             f"[red]Error:[/red] Failed to {_cli_phase_label('install', 'integration', key)}: "
             f"{_cli_error_detail(exc)}"
         )
-        raise typer.Exit(1) from exc
+        raise typer.Exit(1)
 
     name = (integration.config or {}).get("name", key)
     console.print(f"\n[green]✓[/green] Integration '{name}' installed successfully")
@@ -205,9 +200,9 @@ def integration_uninstall(
     force: bool = typer.Option(False, "--force", help="Remove files even if modified"),
 ):
     """Uninstall an integration, safely preserving modified files."""
-    from .. import _require_specify_project
     from . import get_integration
     from .manifest import IntegrationManifest
+    from .. import _require_specify_project
 
     project_root = _require_specify_project()
     current = _read_integration_json(project_root)

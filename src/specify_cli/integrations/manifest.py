@@ -12,11 +12,9 @@ import hashlib
 import json
 import os
 import tempfile
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
-
-from .._errors import InvalidInputTypeError
 
 
 def _sha256(path: Path) -> str:
@@ -396,7 +394,7 @@ class IntegrationManifest:
 
     def save(self) -> Path:
         """Write the manifest to disk.  Returns the manifest path."""
-        self._installed_at = self._installed_at or datetime.now(UTC).isoformat()
+        self._installed_at = self._installed_at or datetime.now(timezone.utc).isoformat()
         data: dict[str, Any] = {
             "integration": self.key,
             "version": self.version,
@@ -446,7 +444,7 @@ class IntegrationManifest:
             ) from exc
 
         if not isinstance(data, dict):
-            raise InvalidInputTypeError(
+            raise ValueError(
                 f"Integration manifest at {path} must be a JSON object, "
                 f"got {type(data).__name__}"
             )

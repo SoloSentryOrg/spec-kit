@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from shutil import rmtree
-from typing import Any, ClassVar
+from typing import Any
 
 import yaml
 
@@ -36,14 +36,14 @@ class HermesIntegration(SkillsIntegration):
     """
 
     key = "hermes"
-    config: ClassVar[dict[str, Any]] = {
+    config = {
         "name": "Hermes Agent",
         "folder": ".hermes/",
         "commands_subdir": "skills",
         "install_url": "https://github.com/NousResearch/hermes-agent",
         "requires_cli": True,
     }
-    registrar_config: ClassVar[dict[str, Any]] = {
+    registrar_config = {
         "dir": "~/.hermes/skills",
         "detect_dir": ".hermes/skills",
         "format": "markdown",

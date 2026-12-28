@@ -47,17 +47,15 @@ class DoWhileStep(StepBase):
                 f"'condition' field."
             )
         max_iter = config.get("max_iterations")
-        # bool is a subclass of int, so isinstance(True, int) is True and
-        # True < 1 is False; reject bools explicitly so `max_iterations: true`
-        # is a type error rather than a silent single iteration.
-        if (
-            max_iter is not None
-            and (isinstance(max_iter, bool) or not isinstance(max_iter, int) or max_iter < 1)
-        ):
-            errors.append(
-                f"Do-while step {config.get('id', '?')!r}: "
-                f"'max_iterations' must be an integer >= 1."
-            )
+        if max_iter is not None:
+            # bool is a subclass of int, so isinstance(True, int) is True and
+            # True < 1 is False; reject bools explicitly so `max_iterations: true`
+            # is a type error rather than a silent single iteration.
+            if isinstance(max_iter, bool) or not isinstance(max_iter, int) or max_iter < 1:
+                errors.append(
+                    f"Do-while step {config.get('id', '?')!r}: "
+                    f"'max_iterations' must be an integer >= 1."
+                )
         nested = config.get("steps", [])
         if not isinstance(nested, list):
             errors.append(

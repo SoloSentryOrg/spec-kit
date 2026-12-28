@@ -11,12 +11,10 @@ write (FR-018, SC partial-failure-stop).
 """
 from __future__ import annotations
 
-import logging
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
 
-from ..._errors import RedactedError
 from .. import BundlerError
 from ..models.manifest import BundleManifest, ComponentRef
 from ..models.records import (
@@ -135,7 +133,7 @@ def install_bundle(
     except BundlerError:
         _rollback(project_root, installer, done)
         raise
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _rollback(project_root, installer, done)
         raise BundlerError(
             f"Failed to install bundle '{plan.bundle_id}': {exc}. "
@@ -208,7 +206,5 @@ def _rollback(
     for component in reversed(done):
         try:
             installer.remove(project_root, component)
-        except Exception as exc:
-            logging.getLogger(__name__).debug(
-                "Component rollback failed", exc_info=RedactedError(exc)
-            )
+        except Exception:  # noqa: BLE001 - best-effort rollback  # nosec B112
+            continue

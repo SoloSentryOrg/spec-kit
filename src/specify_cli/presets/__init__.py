@@ -8,33 +8,29 @@ customize the Spec-Driven Development workflow.
 """
 
 import copy
-import hashlib
 import json
-import logging
+import hashlib
 import os
-import shutil
 import tempfile
 import zipfile
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Optional
-
-from .._errors import RedactedError
+from typing import TYPE_CHECKING, Optional, Dict, List, Any
 
 if TYPE_CHECKING:
     from ..agents import CommandRegistrar
-import builtins
+from datetime import datetime, timezone
 import re
-from datetime import UTC, datetime
 
 import yaml
 from packaging import version as pkg_version
-from packaging.specifiers import InvalidSpecifier, SpecifierSet
+from packaging.specifiers import SpecifierSet, InvalidSpecifier
 
-from .._init_options import is_ai_skills_enabled
-from .._utils import dump_frontmatter, version_satisfies
 from ..extensions import REINSTALL_COMMAND, ExtensionRegistry, normalize_priority
+from .._init_options import is_ai_skills_enabled
 from ..integrations.base import IntegrationBase
+from .._utils import dump_frontmatter, version_satisfies
 from ..shared_infra import verify_archive_sha256
 
 
@@ -64,7 +60,8 @@ def _substitute_core_template(
 
     # Derive the short name (strip "speckit." prefix) used by core command templates.
     short_name = cmd_name
-    short_name = short_name.removeprefix("speckit.")
+    if short_name.startswith("speckit."):
+        short_name = short_name[len("speckit."):]
 
     resolver = PresetResolver(project_root)
     # Resolution order for the core template:
@@ -102,14 +99,17 @@ class PresetCatalogEntry:
 
 class PresetError(Exception):
     """Base exception for preset-related errors."""
+    pass
 
 
 class PresetValidationError(PresetError):
     """Raised when preset manifest validation fails."""
+    pass
 
 
 class PresetCompatibilityError(PresetError):
     """Raised when preset is incompatible with current environment."""
+    pass
 
 
 VALID_PRESET_TEMPLATE_TYPES = {"template", "command", "script"}
@@ -122,7 +122,7 @@ class PresetManifest:
     """Represents and validates a preset manifest (preset.yml)."""
 
     SCHEMA_VERSION = "1.0"
-    REQUIRED_FIELDS = ("schema_version", "preset", "requires", "provides")
+    REQUIRED_FIELDS = ["schema_version", "preset", "requires", "provides"]
 
     def __init__(self, manifest_path: Path):
         """Load and validate preset manifest.
@@ -295,12 +295,12 @@ class PresetManifest:
         return self.data["requires"]["speckit_version"]
 
     @property
-    def templates(self) -> list[dict[str, Any]]:
+    def templates(self) -> List[Dict[str, Any]]:
         """Get list of provided templates."""
         return self.data["provides"]["templates"]
 
     @property
-    def tags(self) -> list[str]:
+    def tags(self) -> List[str]:
         """Get preset tags."""
         return self.data.get("tags", [])
 
@@ -368,7 +368,7 @@ class PresetRegistry:
         """
         self.data["presets"][pack_id] = {
             **copy.deepcopy(metadata),
-            "installed_at": datetime.now(UTC).isoformat()
+            "installed_at": datetime.now(timezone.utc).isoformat()
         }
         self._save()
 
@@ -440,7 +440,7 @@ class PresetRegistry:
         self.data["presets"][pack_id] = copy.deepcopy(metadata)
         self._save()
 
-    def get(self, pack_id: str) -> dict | None:
+    def get(self, pack_id: str) -> Optional[dict]:
         """Get preset metadata from registry.
 
         Returns a deep copy to prevent callers from accidentally mutating
@@ -461,7 +461,7 @@ class PresetRegistry:
             return None
         return copy.deepcopy(entry)
 
-    def list(self) -> dict[str, dict]:
+    def list(self) -> Dict[str, dict]:
         """Get all installed presets with valid metadata.
 
         Returns a deep copy of presets with dict metadata only.
@@ -494,7 +494,7 @@ class PresetRegistry:
             return set()
         return set(packs.keys())
 
-    def list_by_priority(self, include_disabled: bool = False) -> builtins.list[tuple]:
+    def list_by_priority(self, include_disabled: bool = False) -> List[tuple]:
         """Get all installed presets sorted by priority.
 
         Lower priority number = higher precedence (checked first).
@@ -590,7 +590,7 @@ class PresetManager:
         self,
         manifest: PresetManifest,
         preset_dir: Path
-    ) -> dict[str, list[str]]:
+    ) -> Dict[str, List[str]]:
         """Register preset command overrides with all detected AI agents.
 
         Scans the preset's templates for type "command", reads each command
@@ -684,7 +684,7 @@ class PresetManager:
             commands_to_register, manifest.id, preset_dir, self.project_root
         )
 
-    def _unregister_commands(self, registered_commands: dict[str, list[str]]) -> None:
+    def _unregister_commands(self, registered_commands: Dict[str, List[str]]) -> None:
         """Remove previously registered command files from agent directories.
 
         Args:
@@ -698,7 +698,7 @@ class PresetManager:
         registrar = CommandRegistrar()
         registrar.unregister_commands(registered_commands, self.project_root)
 
-    def _reconcile_composed_commands(self, command_names: list[str]) -> None:
+    def _reconcile_composed_commands(self, command_names: List[str]) -> None:
         """Re-resolve and re-register composed commands from the full stack.
 
         After install or remove, recompute the effective content for each
@@ -780,10 +780,10 @@ class PresetManager:
                                         context_note=f"\n<!-- Extension: {ext_id} -->\n<!-- Config: .specify/extensions/{ext_id}/ -->\n",
                                     )
                                     registered = True
-                            except Exception as exc:
-                                logging.getLogger(__name__).debug(
-                                    "Falling back to generic command registration", exc_info=RedactedError(exc)
-                                )
+                            except Exception:  # nosec B110
+                                # Extension registration failed; fall back to
+                                # generic path-based registration below.
+                                pass
                     if not registered:
                         source_id = source.split(":", 1)[1].split(" ", 1)[0] if source.startswith("extension:") else source
                         self._register_command_from_path(
@@ -882,7 +882,7 @@ class PresetManager:
         """
         if not cmd_path.exists():
             return
-        cmd_tmpl: dict[str, Any] = {
+        cmd_tmpl: Dict[str, Any] = {
             "name": cmd_name,
             "type": "command",
             "file": cmd_path.name,
@@ -905,10 +905,8 @@ class PresetManager:
                                         cmd_tmpl["aliases"] = aliases
                                     break
                         break
-            except Exception as exc:
-                logging.getLogger(__name__).debug(
-                    "Could not load command aliases", exc_info=RedactedError(exc)
-                )
+            except Exception:  # nosec B110
+                pass  # best-effort alias loading
         self._register_for_non_skill_agents(
             registrar, [cmd_tmpl], source_id, cmd_path.parent
         )
@@ -916,7 +914,7 @@ class PresetManager:
     def _register_for_non_skill_agents(
         self,
         registrar: Any,
-        commands: list[dict[str, Any]],
+        commands: List[Dict[str, Any]],
         source_id: str,
         source_dir: Path,
     ) -> None:
@@ -952,13 +950,13 @@ class PresetManager:
             return getattr(self._manifest, name)
 
         @property
-        def templates(self) -> list[dict[str, Any]]:
+        def templates(self) -> List[Dict[str, Any]]:
             return [
                 t for t in self._manifest.templates
                 if t.get("name") in self._cmd_names
             ]
 
-    def _reconcile_skills(self, command_names: list[str]) -> None:
+    def _reconcile_skills(self, command_names: List[str]) -> None:
         """Re-register skills for commands whose winning layer changed.
 
         After a preset is removed, finds the next preset in the priority
@@ -979,8 +977,8 @@ class PresetManager:
 
         # Group command names by winning preset to batch _register_skills calls
         # while only registering skills for the specific commands being reconciled.
-        preset_cmds: dict[str, list[str]] = {}
-        non_preset_skills: list[tuple] = []
+        preset_cmds: Dict[str, List[str]] = {}
+        non_preset_skills: List[tuple] = []
 
         for cmd_name in command_names:
             layers = resolver.collect_all_layers(cmd_name, "command")
@@ -1043,13 +1041,14 @@ class PresetManager:
                 skill_subdir.mkdir(parents=True, exist_ok=True)
                 skill_file = skill_subdir / "SKILL.md"
                 try:
-                    from .. import SKILL_DESCRIPTIONS, load_init_options
                     from ..agents import CommandRegistrar
+                    from .. import SKILL_DESCRIPTIONS, load_init_options
                     registrar = CommandRegistrar()
                     content = top_layer["path"].read_text(encoding="utf-8")
                     fm, body = registrar.parse_frontmatter(content)
                     short_name = cmd_name
-                    short_name = short_name.removeprefix("speckit.")
+                    if short_name.startswith("speckit."):
+                        short_name = short_name[len("speckit."):]
                     desc = fm.get("description", "") or SKILL_DESCRIPTIONS.get(
                         short_name.replace(".", "-"),
                         f"Command: {short_name}",
@@ -1081,10 +1080,8 @@ class PresetManager:
                     if integration is not None and hasattr(integration, "post_process_skill_content"):
                         skill_content = integration.post_process_skill_content(skill_content)
                     skill_file.write_text(skill_content, encoding="utf-8")
-                except Exception as exc:
-                    logging.getLogger(__name__).debug(
-                        "Could not restore override skill", exc_info=RedactedError(exc)
-                    )
+                except Exception:  # nosec B110
+                    pass  # best-effort override skill restoration
 
         # Register skills only for the specific commands being reconciled,
         # not all commands in each winning preset's manifest.
@@ -1102,7 +1099,7 @@ class PresetManager:
             filtered_manifest = self._FilteredManifest(manifest, cmds_set)
             self._register_skills(filtered_manifest, pack_dir)
 
-    def _get_skills_dir(self) -> Path | None:
+    def _get_skills_dir(self) -> Optional[Path]:
         """Return the active skills directory for preset skill overrides.
 
         Delegates to :func:`resolve_active_skills_dir` which reads
@@ -1113,7 +1110,7 @@ class PresetManager:
         be created due to symlink, containment, or permission issues so
         that callers can fall back gracefully.
         """
-        from .. import _print_cli_warning, resolve_active_skills_dir
+        from .. import resolve_active_skills_dir, _print_cli_warning
         try:
             return resolve_active_skills_dir(self.project_root)
         except (ValueError, OSError) as exc:
@@ -1127,7 +1124,8 @@ class PresetManager:
     def _skill_names_for_command(cmd_name: str) -> tuple[str, str]:
         """Return the modern and legacy skill directory names for a command."""
         raw_short_name = cmd_name
-        raw_short_name = raw_short_name.removeprefix("speckit.")
+        if raw_short_name.startswith("speckit."):
+            raw_short_name = raw_short_name[len("speckit."):]
 
         modern_skill_name = f"speckit-{raw_short_name.replace('.', '-')}"
         legacy_skill_name = f"speckit.{raw_short_name}"
@@ -1137,7 +1135,8 @@ class PresetManager:
     def _skill_title_from_command(cmd_name: str) -> str:
         """Return a human-friendly title for a skill command name."""
         title_name = cmd_name
-        title_name = title_name.removeprefix("speckit.")
+        if title_name.startswith("speckit."):
+            title_name = title_name[len("speckit."):]
         return title_name.replace(".", " ").replace("-", " ").title()
 
     @staticmethod
@@ -1157,13 +1156,13 @@ class PresetManager:
         )
         return IntegrationBase.resolve_command_refs(body, separator)
 
-    def _build_extension_skill_restore_index(self) -> dict[str, dict[str, Any]]:
+    def _build_extension_skill_restore_index(self) -> Dict[str, Dict[str, Any]]:
         """Index extension-backed skill restore data by skill directory name."""
         from ..extensions import ExtensionManifest, ValidationError
 
         resolver = PresetResolver(self.project_root)
         extensions_dir = self.project_root / ".specify" / "extensions"
-        restore_index: dict[str, dict[str, Any]] = {}
+        restore_index: Dict[str, Dict[str, Any]] = {}
 
         for _priority, ext_id, _metadata in resolver._get_all_extensions_by_priority():
             ext_dir = extensions_dir / ext_id
@@ -1212,7 +1211,7 @@ class PresetManager:
         self,
         manifest: "PresetManifest",
         preset_dir: Path,
-    ) -> list[str]:
+    ) -> List[str]:
         """Generate SKILL.md files for preset command overrides.
 
         For every command template in the preset, checks whether a
@@ -1274,7 +1273,7 @@ class PresetManager:
         # command-backed agents that also mirror commands into skills.
         create_missing_skills = ai_skills_enabled and agent_config.get("extension") != "/SKILL.md"
 
-        written: list[str] = []
+        written: List[str] = []
 
         for cmd_tmpl in filtered:
             cmd_name = cmd_tmpl["name"]
@@ -1291,7 +1290,8 @@ class PresetManager:
 
             # Derive the short command name (e.g. "specify" from "speckit.specify")
             raw_short_name = cmd_name
-            raw_short_name = raw_short_name.removeprefix("speckit.")
+            if raw_short_name.startswith("speckit."):
+                raw_short_name = raw_short_name[len("speckit."):]
             short_name = raw_short_name.replace(".", "-")
             skill_name, legacy_skill_name = self._skill_names_for_command(cmd_name)
             skill_title = self._skill_title_from_command(cmd_name)
@@ -1299,7 +1299,7 @@ class PresetManager:
             # Only overwrite skills that already exist under skills_dir,
             # including Kimi native skills when ai_skills is false.
             # If both modern and legacy directories exist, update both.
-            target_skill_names: list[str] = []
+            target_skill_names: List[str] = []
             if (skills_dir / skill_name).is_dir():
                 target_skill_names.append(skill_name)
             if legacy_skill_name != skill_name and (skills_dir / legacy_skill_name).is_dir():
@@ -1365,7 +1365,7 @@ class PresetManager:
 
         return written
 
-    def _unregister_skills(self, skill_names: list[str], preset_dir: Path) -> None:
+    def _unregister_skills(self, skill_names: List[str], preset_dir: Path) -> None:
         """Restore original SKILL.md files after a preset is removed.
 
         For each skill that was overridden by the preset, attempts to
@@ -1551,8 +1551,8 @@ class PresetManager:
             "registered_skills": [],
         })
 
-        registered_commands: dict[str, list[str]] = {}
-        registered_skills: list[str] = []
+        registered_commands: Dict[str, List[str]] = {}
+        registered_skills: List[str] = []
         try:
             # Register command overrides with AI agents and persist the result
             # immediately so cleanup can recover even if installation stops
@@ -1608,9 +1608,6 @@ class PresetManager:
                 self._reconcile_composed_commands(cmd_names)
                 self._reconcile_skills(cmd_names)
             except Exception as exc:
-                logging.getLogger(__name__).debug(
-                    "Post-install reconciliation failed", exc_info=RedactedError(exc)
-                )
                 import warnings
                 warnings.warn(
                     f"Post-install reconciliation failed for {manifest.id}: {exc}. "
@@ -1744,9 +1741,6 @@ class PresetManager:
                 self._reconcile_composed_commands(list(removed_cmd_names))
                 self._reconcile_skills(list(removed_cmd_names))
             except Exception as exc:
-                logging.getLogger(__name__).debug(
-                    "Post-removal reconciliation failed", exc_info=RedactedError(exc)
-                )
                 import warnings
                 warnings.warn(
                     f"Post-removal reconciliation failed for {pack_id}: {exc}. "
@@ -1757,7 +1751,7 @@ class PresetManager:
 
         return True
 
-    def list_installed(self) -> list[dict[str, Any]]:
+    def list_installed(self) -> List[Dict[str, Any]]:
         """List all installed presets with metadata.
 
         Returns:
@@ -1800,7 +1794,7 @@ class PresetManager:
 
         return result
 
-    def get_pack(self, pack_id: str) -> PresetManifest | None:
+    def get_pack(self, pack_id: str) -> Optional[PresetManifest]:
         """Get manifest for an installed preset.
 
         Args:
@@ -1884,7 +1878,7 @@ class PresetCatalog:
         self,
         url: str,
         timeout: int = 10,
-        extra_headers: dict[str, str] | None = None,
+        extra_headers: Optional[Dict[str, str]] = None,
     ):
         """Open a URL with provider-based auth, trying each configured provider.
 
@@ -1897,7 +1891,7 @@ class PresetCatalog:
         self,
         download_url: str,
         timeout: int = 60,
-    ) -> str | None:
+    ) -> Optional[str]:
         """Resolve a GitHub release asset URL to its REST API asset URL.
 
         Passes the ``github`` provider hosts from ``auth.json`` so GitHub
@@ -1955,7 +1949,7 @@ class PresetCatalog:
                 "'presets' must be a JSON object"
             )
 
-    def _load_catalog_config(self, config_path: Path) -> list[PresetCatalogEntry] | None:
+    def _load_catalog_config(self, config_path: Path) -> Optional[List[PresetCatalogEntry]]:
         """Load catalog stack configuration from a YAML file.
 
         Args:
@@ -1988,7 +1982,7 @@ class PresetCatalog:
             raise PresetValidationError(
                 f"Invalid catalog config: 'catalogs' must be a list, got {type(catalogs_data).__name__}"
             )
-        entries: list[PresetCatalogEntry] = []
+        entries: List[PresetCatalogEntry] = []
         for idx, item in enumerate(catalogs_data):
             if not isinstance(item, dict):
                 raise PresetValidationError(
@@ -2032,7 +2026,7 @@ class PresetCatalog:
         entries.sort(key=lambda e: e.priority)
         return entries if entries else None
 
-    def get_active_catalogs(self) -> list[PresetCatalogEntry]:
+    def get_active_catalogs(self) -> List[PresetCatalogEntry]:
         """Get the ordered list of active preset catalogs.
 
         Resolution order:
@@ -2053,16 +2047,14 @@ class PresetCatalog:
         if env_value := os.environ.get("SPECKIT_PRESET_CATALOG_URL"):
             catalog_url = env_value.strip()
             self._validate_catalog_url(catalog_url)
-            if (
-                catalog_url != self.DEFAULT_CATALOG_URL
-                and not getattr(self, "_non_default_catalog_warning_shown", False)
-            ):
-                print(
-                    "Warning: Using non-default preset catalog. "
-                    "Only use catalogs from sources you trust.",
-                    file=sys.stderr,
-                )
-                self._non_default_catalog_warning_shown = True
+            if catalog_url != self.DEFAULT_CATALOG_URL:
+                if not getattr(self, "_non_default_catalog_warning_shown", False):
+                    print(
+                        "Warning: Using non-default preset catalog. "
+                        "Only use catalogs from sources you trust.",
+                        file=sys.stderr,
+                    )
+                    self._non_default_catalog_warning_shown = True
             return [PresetCatalogEntry(url=catalog_url, name="custom", priority=1, install_allowed=True, description="Custom catalog via SPECKIT_PRESET_CATALOG_URL")]
 
         # 2. Project-level config overrides all defaults
@@ -2121,9 +2113,9 @@ class PresetCatalog:
             metadata = json.loads(metadata_file.read_text(encoding="utf-8"))
             cached_at = datetime.fromisoformat(metadata.get("cached_at", ""))
             if cached_at.tzinfo is None:
-                cached_at = cached_at.replace(tzinfo=UTC)
+                cached_at = cached_at.replace(tzinfo=timezone.utc)
             age_seconds = (
-                datetime.now(UTC) - cached_at
+                datetime.now(timezone.utc) - cached_at
             ).total_seconds()
             return age_seconds < self.CACHE_DURATION
         except (
@@ -2145,7 +2137,7 @@ class PresetCatalog:
             # crashing.
             return False
 
-    def _fetch_single_catalog(self, entry: PresetCatalogEntry, force_refresh: bool = False) -> dict[str, Any]:
+    def _fetch_single_catalog(self, entry: PresetCatalogEntry, force_refresh: bool = False) -> Dict[str, Any]:
         """Fetch a single catalog with per-URL caching.
 
         Args:
@@ -2201,7 +2193,7 @@ class PresetCatalog:
                     json.dumps(catalog_data, indent=2), encoding="utf-8"
                 )
                 metadata = {
-                    "cached_at": datetime.now(UTC).isoformat(),
+                    "cached_at": datetime.now(timezone.utc).isoformat(),
                     "catalog_url": entry.url,
                 }
                 metadata_file.write_text(
@@ -2219,7 +2211,7 @@ class PresetCatalog:
                 f"Failed to fetch preset catalog from {entry.url}: {e}"
             )
 
-    def _get_merged_packs(self, force_refresh: bool = False) -> dict[str, dict[str, Any]]:
+    def _get_merged_packs(self, force_refresh: bool = False) -> Dict[str, Dict[str, Any]]:
         """Fetch and merge presets from all active catalogs.
 
         Higher-priority catalogs (lower priority number) win on ID conflicts.
@@ -2228,7 +2220,7 @@ class PresetCatalog:
             Merged dictionary of pack_id -> pack_data
         """
         active_catalogs = self.get_active_catalogs()
-        merged: dict[str, dict[str, Any]] = {}
+        merged: Dict[str, Dict[str, Any]] = {}
 
         for entry in reversed(active_catalogs):
             try:
@@ -2273,9 +2265,9 @@ class PresetCatalog:
             )
             cached_at = datetime.fromisoformat(metadata.get("cached_at", ""))
             if cached_at.tzinfo is None:
-                cached_at = cached_at.replace(tzinfo=UTC)
+                cached_at = cached_at.replace(tzinfo=timezone.utc)
             age_seconds = (
-                datetime.now(UTC) - cached_at
+                datetime.now(timezone.utc) - cached_at
             ).total_seconds()
             return age_seconds < self.CACHE_DURATION
         except (
@@ -2294,7 +2286,7 @@ class PresetCatalog:
             # falls through to a network refetch.
             return False
 
-    def fetch_catalog(self, force_refresh: bool = False) -> dict[str, Any]:
+    def fetch_catalog(self, force_refresh: bool = False) -> Dict[str, Any]:
         """Fetch preset catalog from URL or cache.
 
         Args:
@@ -2355,7 +2347,7 @@ class PresetCatalog:
                 )
 
                 metadata = {
-                    "cached_at": datetime.now(UTC).isoformat(),
+                    "cached_at": datetime.now(timezone.utc).isoformat(),
                     "catalog_url": catalog_url,
                 }
                 self.cache_metadata_file.write_text(
@@ -2375,10 +2367,10 @@ class PresetCatalog:
 
     def search(
         self,
-        query: str | None = None,
-        tag: str | None = None,
-        author: str | None = None,
-    ) -> list[dict[str, Any]]:
+        query: Optional[str] = None,
+        tag: Optional[str] = None,
+        author: Optional[str] = None,
+    ) -> List[Dict[str, Any]]:
         """Search catalog for presets.
 
         Searches across all active catalogs (merged by priority) so that
@@ -2428,7 +2420,7 @@ class PresetCatalog:
 
     def get_pack_info(
         self, pack_id: str
-    ) -> dict[str, Any] | None:
+    ) -> Optional[Dict[str, Any]]:
         """Get detailed information about a specific preset.
 
         Searches across all active catalogs (merged by priority).
@@ -2449,7 +2441,7 @@ class PresetCatalog:
         return None
 
     def download_pack(
-        self, pack_id: str, target_dir: Path | None = None
+        self, pack_id: str, target_dir: Optional[Path] = None
     ) -> Path:
         """Download preset ZIP from catalog.
 
@@ -2534,7 +2526,7 @@ class PresetCatalog:
             raise PresetError(
                 f"Failed to download preset from {download_url}: {e}"
             )
-        except OSError as e:
+        except IOError as e:
             raise PresetError(f"Failed to save preset ZIP: {e}")
 
     def clear_cache(self):
@@ -2566,7 +2558,7 @@ class PresetResolver:
         self.presets_dir = project_root / ".specify" / "presets"
         self.overrides_dir = self.templates_dir / "overrides"
         self.extensions_dir = project_root / ".specify" / "extensions"
-        self._manifest_cache: dict[str, PresetManifest | None] = {}
+        self._manifest_cache: Dict[str, Optional["PresetManifest"]] = {}
 
     def _get_manifest(self, pack_dir: Path) -> Optional["PresetManifest"]:
         """Get a cached preset manifest, parsing it on first access."""
@@ -2625,7 +2617,7 @@ class PresetResolver:
         return all_extensions
 
     @staticmethod
-    def _core_stem(template_name: str) -> str | None:
+    def _core_stem(template_name: str) -> Optional[str]:
         """Extract the stem for core command lookup.
 
         Commands use dot notation (e.g. ``speckit.specify``), but core
@@ -2642,7 +2634,7 @@ class PresetResolver:
         template_name: str,
         template_type: str = "template",
         skip_presets: bool = False,
-    ) -> Path | None:
+    ) -> Optional[Path]:
         """Resolve a template name to its file path.
 
         Walks the priority stack and returns the first match.
@@ -2729,10 +2721,7 @@ class PresetResolver:
         # (source-checkout / editable install).  This is the canonical home for
         # speckit's built-in command/template files and must always be checked
         # so that strategy:wrap presets can locate {CORE_TEMPLATE}.
-        from specify_cli import (  # local import to avoid cycles
-            _locate_core_pack,
-            _repo_root,
-        )
+        from specify_cli import _locate_core_pack, _repo_root  # local import to avoid cycles
         _core_pack = _locate_core_pack()
         if _core_pack is not None:
             # Wheel install path
@@ -2774,7 +2763,7 @@ class PresetResolver:
         self,
         template_name: str,
         template_type: str = "template",
-    ) -> Path | None:
+    ) -> Optional[Path]:
         """Resolve while skipping installed presets (tier 2).
 
         Searches tiers 1, 3, 4, and 5 (bundled core_pack / repo-root fallback).
@@ -2783,7 +2772,7 @@ class PresetResolver:
         """
         return self.resolve(template_name, template_type, skip_presets=True)
 
-    def resolve_extension_command_via_manifest(self, cmd_name: str) -> Path | None:
+    def resolve_extension_command_via_manifest(self, cmd_name: str) -> Optional[Path]:
         """Resolve an extension command by consulting installed extension manifests.
 
         Walks installed extension directories in priority order, loads each
@@ -2835,7 +2824,7 @@ class PresetResolver:
         self,
         template_name: str,
         template_type: str = "template",
-    ) -> dict[str, str] | None:
+    ) -> Optional[Dict[str, str]]:
         """Resolve a template name and return source attribution.
 
         Args:
@@ -2897,7 +2886,7 @@ class PresetResolver:
         self,
         template_name: str,
         template_type: str = "template",
-    ) -> list[dict[str, Any]]:
+    ) -> List[Dict[str, Any]]:
         """Collect all layers in the priority stack for a template.
 
         Returns layers from highest priority (checked first) to lowest priority.
@@ -2923,9 +2912,9 @@ class PresetResolver:
         if template_type == "script":
             ext = ".sh"
 
-        layers: list[dict[str, Any]] = []
+        layers: List[Dict[str, Any]] = []
 
-        def _find_in_subdirs(base_dir: Path) -> Path | None:
+        def _find_in_subdirs(base_dir: Path) -> Optional[Path]:
             for subdir in subdirs:
                 if subdir:
                     candidate = base_dir / subdir / f"{template_name}{ext}"
@@ -3025,8 +3014,7 @@ class PresetResolver:
                 ext_manifest_path = ext_dir / "extension.yml"
                 if ext_manifest_path.exists():
                     try:
-                        from ..extensions import ExtensionManifest
-                        from ..extensions import ValidationError as ExtValidationError
+                        from ..extensions import ExtensionManifest, ValidationError as ExtValidationError
                         ext_manifest = ExtensionManifest(ext_manifest_path)
                         for cmd in ext_manifest.commands:
                             if cmd.get("name") == template_name:
@@ -3097,7 +3085,7 @@ class PresetResolver:
         template_name: str,
         template_type: str,
         ext: str,
-    ) -> Path | None:
+    ) -> Optional[Path]:
         """Find a core template from the bundled pack or source checkout.
 
         Mirrors the tier-5 fallback logic in ``resolve()`` so that
@@ -3146,7 +3134,7 @@ class PresetResolver:
         self,
         template_name: str,
         template_type: str = "template",
-    ) -> str | None:
+    ) -> Optional[str]:
         """Resolve a template name and return composed content.
 
         Walks the priority stack and composes content using strategies:

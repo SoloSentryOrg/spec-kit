@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Any, ClassVar
+from typing import Any
 
 import yaml
 
@@ -26,14 +26,14 @@ class RovodevIntegration(SkillsIntegration):
     """
 
     key = "rovodev"
-    config: ClassVar[dict[str, Any]] = {
+    config = {
         "name": "RovoDev ACLI",
         "folder": ".rovodev/",
         "commands_subdir": "skills",
         "install_url": "https://www.atlassian.com/software/rovo-dev",
         "requires_cli": True,
     }
-    registrar_config: ClassVar[dict[str, Any]] = {
+    registrar_config = {
         "dir": ".rovodev/skills",
         "format": "markdown",
         "args": "$ARGUMENTS",

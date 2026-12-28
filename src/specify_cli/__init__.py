@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
@@ -25,55 +26,65 @@ Or install globally:
     specify init --here
 """
 
-import json
 import os
 import sys
+import json
 from pathlib import Path
 
 import typer
-from rich.align import Align
 from rich.panel import Panel
+from rich.align import Align
 from rich.table import Table
-
-from ._agent_config import AGENT_CONFIG as AGENT_CONFIG
-from ._agent_config import DEFAULT_INIT_INTEGRATION as DEFAULT_INIT_INTEGRATION
-from ._agent_config import SCRIPT_TYPE_CHOICES as SCRIPT_TYPE_CHOICES
-from ._assets import _locate_bundled_extension as _locate_bundled_extension
-from ._assets import _locate_bundled_preset as _locate_bundled_preset
-from ._assets import _locate_bundled_workflow as _locate_bundled_workflow
-from ._assets import (
-    _locate_core_pack,
-    _repo_root,
+from .shared_infra import (
+    install_shared_infra as _install_shared_infra_impl,
+    refresh_shared_templates as _refresh_shared_templates_impl,
 )
-from ._assets import get_speckit_version as get_speckit_version
-from ._console import BANNER as BANNER
-from ._console import TAGLINE as TAGLINE
+
 from ._console import (
+    BANNER as BANNER,
+    TAGLINE as TAGLINE,
     BannerGroup,
     StepTracker,
     console,
     err_console,
+    get_key as get_key,
+    select_with_arrows as select_with_arrows,
     show_banner,
 )
-from ._console import get_key as get_key
-from ._console import select_with_arrows as select_with_arrows
-from ._init_options import INIT_OPTIONS_FILE as INIT_OPTIONS_FILE
-from ._init_options import is_ai_skills_enabled as _is_ai_skills_enabled
-from ._init_options import load_init_options as load_init_options
-from ._init_options import save_init_options as save_init_options
-from ._utils import CLAUDE_LOCAL_PATH as CLAUDE_LOCAL_PATH
-from ._utils import CLAUDE_NPM_LOCAL_PATH as CLAUDE_NPM_LOCAL_PATH
-from ._utils import _display_project_path
-from ._utils import check_tool as check_tool
-from ._utils import handle_vscode_settings as handle_vscode_settings
-from ._utils import merge_json_files as merge_json_files
-from ._utils import run_command as run_command
-from ._version import GITHUB_API_LATEST as GITHUB_API_LATEST
-from ._version import self_app as _self_app
-from ._version import self_check as self_check
-from ._version import self_upgrade as self_upgrade
-from .shared_infra import install_shared_infra as _install_shared_infra_impl
-from .shared_infra import refresh_shared_templates as _refresh_shared_templates_impl
+from ._assets import (
+    _locate_bundled_extension as _locate_bundled_extension,
+    _locate_bundled_preset as _locate_bundled_preset,
+    _locate_bundled_workflow as _locate_bundled_workflow,
+    _locate_core_pack,
+    _repo_root,
+    get_speckit_version as get_speckit_version,
+)
+from ._utils import (
+    CLAUDE_LOCAL_PATH as CLAUDE_LOCAL_PATH,
+    CLAUDE_NPM_LOCAL_PATH as CLAUDE_NPM_LOCAL_PATH,
+    _display_project_path,
+    check_tool as check_tool,
+    handle_vscode_settings as handle_vscode_settings,
+    merge_json_files as merge_json_files,
+    run_command as run_command,
+)
+from ._version import (
+    GITHUB_API_LATEST as GITHUB_API_LATEST,
+    self_app as _self_app,
+    self_check as self_check,
+    self_upgrade as self_upgrade,
+)
+from ._agent_config import (
+    AGENT_CONFIG as AGENT_CONFIG,
+    DEFAULT_INIT_INTEGRATION as DEFAULT_INIT_INTEGRATION,
+    SCRIPT_TYPE_CHOICES as SCRIPT_TYPE_CHOICES,
+)
+from ._init_options import (
+    INIT_OPTIONS_FILE as INIT_OPTIONS_FILE,
+    is_ai_skills_enabled as _is_ai_skills_enabled,
+    load_init_options as load_init_options,
+    save_init_options as save_init_options,
+)
 
 app = typer.Typer(
     name="specify",
@@ -233,7 +244,7 @@ def ensure_executable_scripts(project_path: Path, tracker: StepTracker | None = 
                     new_mode |= 0o100
                 os.chmod(script, new_mode)
                 updated += 1
-            except OSError as e:
+            except Exception as e:
                 failures.append(f"{_display_project_path(project_path, script)}: {e}")
     if tracker:
         detail = f"{updated} updated" + (f", {len(failures)} failed" if failures else "")
@@ -363,8 +374,7 @@ SKILL_DESCRIPTIONS = {
 
 # ===== init command =====
 # Moved to commands/init.py — registered here to preserve CLI surface.
-from .commands import init as _init_cmd
-
+from .commands import init as _init_cmd  # noqa: E402
 _init_cmd.register(app)
 
 
@@ -488,26 +498,22 @@ app.add_typer(_self_app, name="self")
 # ===== Extension Commands =====
 
 # Moved to extensions/_commands.py — registered here to preserve CLI surface.
-from .extensions._commands import register as _register_extension_cmds
-
+from .extensions._commands import register as _register_extension_cmds  # noqa: E402
 _register_extension_cmds(app)
 
 
 # ===== Integration Commands =====
 
 # Moved to integrations/_commands.py — registered here to preserve CLI surface.
-from .integrations._commands import register as _register_integration_cmds
-
+from .integrations._commands import register as _register_integration_cmds  # noqa: E402
 _register_integration_cmds(app)
 
 # Re-export selected helpers to preserve the public import surface.
-from ._project import _resolve_init_dir_override as _resolve_init_dir_override
-from .integrations._helpers import (
+from .integrations._helpers import (  # noqa: E402
     _clear_init_options_for_integration as _clear_init_options_for_integration,
-)
-from .integrations._helpers import (
     _update_init_options_for_integration as _update_init_options_for_integration,
 )
+from ._project import _resolve_init_dir_override as _resolve_init_dir_override  # noqa: E402
 
 
 def _require_specify_project() -> Path:
@@ -537,36 +543,32 @@ def _require_specify_project() -> Path:
 # ===== Preset Commands =====
 
 # Moved to presets/_commands.py — registered here to preserve CLI surface.
-from .presets._commands import register as _register_preset_cmds
-
+from .presets._commands import register as _register_preset_cmds  # noqa: E402
 _register_preset_cmds(app)
 
 
 # ===== Bundle Commands =====
 
 # Bundler subcommand group (specify bundle ...) — see commands/bundle/.
-from .commands.bundle import register as _register_bundle_cmds
-
+from .commands.bundle import register as _register_bundle_cmds  # noqa: E402
 _register_bundle_cmds(app)
 
 
 # ===== Workflow Commands =====
 
 # Moved to workflows/_commands.py — registered here to preserve CLI surface.
-from .workflows._commands import register as _register_workflow_cmds
-
+from .workflows._commands import register as _register_workflow_cmds  # noqa: E402
 _register_workflow_cmds(app)
 
 # Re-exported at the package root because bundler primitives import these
 # handlers via ``from specify_cli import workflow_*`` (and tests monkeypatch
 # ``specify_cli.workflow_add``). Keep these names resolvable from the root.
-from .workflows._commands import (  # noqa: F401
+from .workflows._commands import (  # noqa: E402,F401
     workflow_add,
     workflow_remove,
     workflow_step_add,
     workflow_step_remove,
 )
-
 
 def main():
     # On Windows the default stdout/stderr code page (e.g. cp1252) cannot encode

@@ -78,7 +78,7 @@ def _normalize_tag(tag: str) -> str:
     Any trailing text after a recognized prerelease marker is preserved; callers
     still validate the returned value with `packaging.version.Version`.
     """
-    normalized = tag.removeprefix("v")
+    normalized = tag[1:] if tag.startswith("v") else tag
     prerelease_match = _PRERELEASE_TAG_PATTERN.match(normalized)
     if prerelease_match is None:
         return normalized
@@ -473,7 +473,7 @@ def _editable_marker_seen() -> bool:
 def _detect_install_method(
     argv0: str | None = None,
     include_signals: bool = False,
-) -> _InstallMethod | tuple[_InstallMethod, _DetectionSignals]:
+) -> "_InstallMethod | tuple[_InstallMethod, _DetectionSignals]":
     """Classify the current runtime into exactly one _InstallMethod.
 
     Detection order:

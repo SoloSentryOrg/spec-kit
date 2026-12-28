@@ -120,11 +120,10 @@ generated metadata, then add the import and `_register()` call in
 
 ## 7. Run Lint / Basic Checks
 
-Run the same Ruff version as [the CI workflow](../.github/workflows/test.yml) before pushing. Update both commands here when you change the version in CI.
+CI enforces `ruff check src/` (see `.github/workflows/test.yml`), so run it locally before pushing:
 
 ```bash
-uvx ruff@0.17.8 --version
-uvx ruff@0.17.8 check src/
+uvx ruff check src/
 ```
 
 You can also quickly sanity check importability:

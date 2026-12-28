@@ -7,8 +7,8 @@ command can run fully offline against pinned/local references.
 """
 from __future__ import annotations
 
-from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import Callable
 
 from .. import BundlerError
 from ..lib.versioning import parse_constraint
@@ -27,7 +27,7 @@ class ValidationReport:
     def ok(self) -> bool:
         return not self.errors
 
-    def merge(self, other: ValidationReport) -> None:
+    def merge(self, other: "ValidationReport") -> None:
         self.errors.extend(other.errors)
         self.warnings.extend(other.warnings)
 

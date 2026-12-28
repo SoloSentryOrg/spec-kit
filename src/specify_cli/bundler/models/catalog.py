@@ -22,7 +22,7 @@ class InstallPolicy(str, Enum):
     DISCOVERY_ONLY = "discovery-only"
 
     @classmethod
-    def parse(cls, value: Any) -> InstallPolicy:
+    def parse(cls, value: Any) -> "InstallPolicy":
         text = str(value or "").strip()
         for policy in cls:
             if policy.value == text:
@@ -61,7 +61,7 @@ class CatalogSource:
         return self.install_policy is InstallPolicy.INSTALL_ALLOWED
 
     @classmethod
-    def from_dict(cls, data: Any, scope: Scope) -> CatalogSource:
+    def from_dict(cls, data: Any, scope: Scope) -> "CatalogSource":
         if not isinstance(data, dict):
             raise BundlerError("Each catalog source must be a mapping.")
         source_id = str(data.get("id", "")).strip()
@@ -148,7 +148,7 @@ class CatalogEntry:
     source_policy: InstallPolicy | None = None
 
     @classmethod
-    def from_dict(cls, data: Any) -> CatalogEntry:
+    def from_dict(cls, data: Any) -> "CatalogEntry":
         if not isinstance(data, dict):
             raise BundlerError("Each catalog entry must be a mapping.")
         entry_id = str(data.get("id", "")).strip()
@@ -180,7 +180,7 @@ class CatalogEntry:
             verified=_parse_verified(data.get("verified", False), entry_id),
         )
 
-    def with_provenance(self, source: CatalogSource) -> CatalogEntry:
+    def with_provenance(self, source: CatalogSource) -> "CatalogEntry":
         return CatalogEntry(
             id=self.id, name=self.name, version=self.version, role=self.role,
             description=self.description, author=self.author, license=self.license,

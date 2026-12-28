@@ -1,20 +1,18 @@
 """Amp CLI integration."""
 
-from typing import Any, ClassVar
-
 from ..base import MarkdownIntegration
 
 
 class AmpIntegration(MarkdownIntegration):
     key = "amp"
-    config: ClassVar[dict[str, Any]] = {
+    config = {
         "name": "Amp",
         "folder": ".agents/",
         "commands_subdir": "commands",
         "install_url": "https://ampcode.com/manual#install",
         "requires_cli": True,
     }
-    registrar_config: ClassVar[dict[str, Any]] = {
+    registrar_config = {
         "dir": ".agents/commands",
         "format": "markdown",
         "args": "$ARGUMENTS",

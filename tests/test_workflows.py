@@ -5205,7 +5205,7 @@ class TestCustomStep(StepBase):
         loaded = load_custom_steps(project_dir)
         assert "command" not in loaded
 
-    def test_skip_broken_init_py(self, project_dir, caplog):
+    def test_skip_broken_init_py(self, project_dir):
         from specify_cli.workflows import load_custom_steps
 
         step_dir = project_dir / ".specify" / "workflows" / "steps" / "broken-step"
@@ -5214,14 +5214,12 @@ class TestCustomStep(StepBase):
             "step:\n  type_key: broken-step\n", encoding="utf-8"
         )
         (step_dir / "__init__.py").write_text(
-            "raise RuntimeError('private step details')", encoding="utf-8"
+            "raise RuntimeError('broken')", encoding="utf-8"
         )
 
-        with caplog.at_level("DEBUG", logger="specify_cli.workflows"):
-            loaded = load_custom_steps(project_dir)
+        # Should not propagate exception
+        loaded = load_custom_steps(project_dir)
         assert "broken-step" not in loaded
-        assert "RuntimeError" in caplog.text
-        assert "private step details" not in caplog.text
 
     def test_module_name_sanitized_for_hyphenated_type_key(self, project_dir):
         """type_key values with hyphens produce valid Python module identifiers."""

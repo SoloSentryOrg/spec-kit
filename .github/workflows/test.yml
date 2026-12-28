@@ -24,11 +24,7 @@ jobs:
           python-version: "3.14"
 
       - name: Run ruff check
-        env:
-          RUFF_VERSION: "0.17.8"
-        run: |
-          uvx "ruff@${RUFF_VERSION}" --version
-          uvx "ruff@${RUFF_VERSION}" check src/
+        run: uvx ruff check src/
 
   pytest:
     runs-on: ${{ matrix.os }}

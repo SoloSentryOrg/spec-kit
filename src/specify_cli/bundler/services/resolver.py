@@ -67,15 +67,13 @@ def resolve_install_plan(
         )
 
     # FR-016: SpecKit version gate — refuse incompatible installs.
-    if (
-        enforce_version and manifest.requires.speckit_version
-        and not satisfies(speckit_version, manifest.requires.speckit_version)
-    ):
-        raise BundlerError(
-            f"Bundle '{manifest.bundle.id}' requires Spec Kit "
-            f"{manifest.requires.speckit_version}, but this project uses "
-            f"{speckit_version}. Update Spec Kit or choose a compatible bundle."
-        )
+    if enforce_version and manifest.requires.speckit_version:
+        if not satisfies(speckit_version, manifest.requires.speckit_version):
+            raise BundlerError(
+                f"Bundle '{manifest.bundle.id}' requires Spec Kit "
+                f"{manifest.requires.speckit_version}, but this project uses "
+                f"{speckit_version}. Update Spec Kit or choose a compatible bundle."
+            )
 
     # FR-019: integration-compatibility — a bundle that pins a different
     # integration than the project's active one halts (no silent change).

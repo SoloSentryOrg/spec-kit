@@ -7,6 +7,7 @@ from typing import Any
 
 from .integration_state import integration_setting, integration_settings
 
+
 ParseOptions = Callable[[Any, str], dict[str, Any] | None]
 
 

@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Any, ClassVar
+from typing import Any
 
 from ..base import MarkdownIntegration
 from ..manifest import IntegrationManifest
+
 
 # Note injected into hook sections so Cline maps dot-notation command
 # names (from extensions.yml) to the hyphenated slash commands it uses.
@@ -53,14 +54,14 @@ class ClineIntegration(MarkdownIntegration):
     """Integration for Cline IDE."""
 
     key = "cline"
-    config: ClassVar[dict[str, Any]] = {
+    config = {
         "name": "Cline",
         "folder": ".clinerules/",
         "commands_subdir": "workflows",
         "install_url": "https://github.com/cline/cline",
         "requires_cli": False,
     }
-    registrar_config: ClassVar[dict[str, Any]] = {
+    registrar_config = {
         "dir": ".clinerules/workflows",
         "format": "markdown",
         "args": "$ARGUMENTS",

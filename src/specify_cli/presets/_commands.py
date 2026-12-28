@@ -8,7 +8,6 @@ keeps working.
 """
 from __future__ import annotations
 
-import logging
 import os
 from pathlib import Path
 
@@ -16,7 +15,6 @@ import typer
 import yaml
 
 from .._console import console
-from .._errors import RedactedError
 
 preset_app = typer.Typer(
     name="preset",
@@ -74,11 +72,11 @@ def preset_add(
     """Install a preset."""
     from .. import _locate_bundled_preset, _require_specify_project, get_speckit_version
     from . import (
-        PresetCatalog,
-        PresetCompatibilityError,
-        PresetError,
         PresetManager,
+        PresetCatalog,
+        PresetError,
         PresetValidationError,
+        PresetCompatibilityError,
     )
 
     project_root = _require_specify_project()
@@ -138,18 +136,16 @@ def preset_add(
                 raise typer.Exit(1)
 
             console.print(f"Installing preset from [cyan]{from_url}[/cyan]...")
-            import shutil
-            import tempfile
             import urllib.error
+            import tempfile
+            import shutil
 
             with tempfile.TemporaryDirectory() as tmpdir:
                 zip_path = Path(tmpdir) / "preset.zip"
                 try:
-                    from specify_cli._github_http import (
-                        resolve_github_release_asset_api_url,
-                    )
-                    from specify_cli.authentication.http import github_provider_hosts
                     from specify_cli.authentication.http import open_url as _open_url
+                    from specify_cli.authentication.http import github_provider_hosts
+                    from specify_cli._github_http import resolve_github_release_asset_api_url
 
                     _preset_extra_headers = None
                     _resolved_from_url = resolve_github_release_asset_api_url(
@@ -329,9 +325,6 @@ def preset_resolve(
             try:
                 composed = resolver.resolve_content(template_name)
             except Exception as exc:
-                logging.getLogger(__name__).debug(
-                    "Preset composition failed", exc_info=RedactedError(exc)
-                )
                 composed = None
                 console.print(f"    [yellow]Warning: composition error: {exc}[/yellow]")
             if composed is None:
@@ -375,7 +368,7 @@ def preset_info(
     """Show detailed information about a preset."""
     from .. import _require_specify_project
     from ..extensions import normalize_priority
-    from . import PresetCatalog, PresetError, PresetManager
+    from . import PresetCatalog, PresetManager, PresetError
 
     project_root = _require_specify_project()
     # Check if installed locally first
@@ -639,7 +632,7 @@ def preset_catalog_add(
     if config_path.exists():
         try:
             config = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
-        except (OSError, ValueError, yaml.YAMLError, RecursionError) as e:
+        except Exception as e:
             config_label = _display_project_path(project_root, config_path)
             console.print(f"[red]Error:[/red] Failed to read {config_label}: {e}")
             raise typer.Exit(1)
@@ -693,7 +686,7 @@ def preset_catalog_remove(
 
     try:
         config = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
-    except (OSError, ValueError, yaml.YAMLError, RecursionError):
+    except Exception:
         console.print("[red]Error:[/red] Failed to read preset catalog config.")
         raise typer.Exit(1)
 

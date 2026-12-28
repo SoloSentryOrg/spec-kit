@@ -6,15 +6,15 @@ overridden by adding a same-id source). The on-disk shape mirrors
 """
 from __future__ import annotations
 
-import re
 from pathlib import Path
 from urllib.parse import urlparse
+import re
 
 from .. import BundlerError
 from ..lib.yamlio import dump_yaml, ensure_within, load_yaml
 from ..models.catalog import (
-    BUILTIN_DEFAULT_STACK,
     CONFIG_FILENAME,
+    BUILTIN_DEFAULT_STACK,
     CatalogSource,
     InstallPolicy,
     Scope,

@@ -3,15 +3,15 @@ from __future__ import annotations
 
 import json
 import os
-from typing import Any
+from typing import Any, Optional
 
 import typer
 from rich.markup import escape as _rich_escape
 from rich.table import Table
 
 from .._console import console
-from ..integration_state import default_integration_key as _default_integration_key
 from ..integration_state import (
+    default_integration_key as _default_integration_key,
     installed_integration_keys as _installed_integration_keys,
 )
 from ._commands import integration_app, integration_catalog_app
@@ -28,8 +28,8 @@ def integration_list(
     catalog: bool = typer.Option(False, "--catalog", help="Browse full catalog (built-in + community)"),
 ):
     """List available integrations and installed status."""
-    from .. import _require_specify_project
     from . import INTEGRATION_REGISTRY
+    from .. import _require_specify_project
 
     project_root = _require_specify_project()
     current = _read_integration_json(project_root)
@@ -209,8 +209,8 @@ def integration_use(
     force: bool = typer.Option(False, "--force", help="Overwrite existing shared infrastructure files, including customizations, while changing the default"),
 ):
     """Set the default integration without uninstalling other integrations."""
-    from .. import _require_specify_project
     from . import get_integration
+    from .. import _require_specify_project
 
     project_root = _require_specify_project()
     current = _read_integration_json(project_root)
@@ -262,18 +262,18 @@ def integration_use(
 # not additive like extensions and presets.
 @integration_app.command("search")
 def integration_search(
-    query: str | None = typer.Argument(None, help="Search query (optional)"),
-    tag: str | None = typer.Option(None, "--tag", help="Filter by tag"),
-    author: str | None = typer.Option(None, "--author", help="Filter by author"),
+    query: Optional[str] = typer.Argument(None, help="Search query (optional)"),
+    tag: Optional[str] = typer.Option(None, "--tag", help="Filter by tag"),
+    author: Optional[str] = typer.Option(None, "--author", help="Filter by author"),
 ):
     """Search for integrations in the active catalog stack."""
-    from .. import _require_specify_project
     from . import INTEGRATION_REGISTRY
     from .catalog import (
         IntegrationCatalog,
         IntegrationCatalogError,
         IntegrationValidationError,
     )
+    from .. import _require_specify_project
 
     project_root = _require_specify_project()
     integration_config = _read_integration_json(project_root)
@@ -357,13 +357,13 @@ def integration_info(
     integration_id: str = typer.Argument(..., help="Integration ID"),
 ):
     """Show catalog details for a single integration."""
-    from .. import _require_specify_project
     from . import INTEGRATION_REGISTRY
     from .catalog import (
         IntegrationCatalog,
         IntegrationCatalogError,
         IntegrationValidationError,
     )
+    from .. import _require_specify_project
 
     project_root = _require_specify_project()
     catalog = IntegrationCatalog(project_root)
@@ -375,7 +375,7 @@ def integration_info(
         info = None
         # Keep the live exception so the fallback branch below can give
         # different guidance for local-config vs. network failures.
-        catalog_error: IntegrationCatalogError | None = exc
+        catalog_error: Optional[IntegrationCatalogError] = exc
     else:
         catalog_error = None
 
@@ -446,8 +446,8 @@ def integration_info(
 @integration_catalog_app.command("list")
 def integration_catalog_list():
     """List configured integration catalog sources."""
-    from .. import _require_specify_project
     from .catalog import IntegrationCatalog, IntegrationCatalogError
+    from .. import _require_specify_project
 
     project_root = _require_specify_project()
     catalog = IntegrationCatalog(project_root)
@@ -508,11 +508,11 @@ def integration_catalog_add(
             "http://127.0.0.1, or http://[::1] for local testing)"
         ),
     ),
-    name: str | None = typer.Option(None, "--name", help="Catalog name"),
+    name: Optional[str] = typer.Option(None, "--name", help="Catalog name"),
 ):
     """Add an integration catalog source to the project config."""
-    from .. import _require_specify_project
     from .catalog import IntegrationCatalog, IntegrationCatalogError
+    from .. import _require_specify_project
 
     project_root = _require_specify_project()
     catalog = IntegrationCatalog(project_root)
@@ -537,8 +537,8 @@ def integration_catalog_remove(
     index: int = typer.Argument(..., help="Catalog index to remove (from 'catalog list')"),
 ):
     """Remove an integration catalog source by 0-based index."""
-    from .. import _require_specify_project
     from .catalog import IntegrationCatalog, IntegrationCatalogError
+    from .. import _require_specify_project
 
     project_root = _require_specify_project()
     catalog = IntegrationCatalog(project_root)

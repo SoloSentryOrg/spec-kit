@@ -12,11 +12,8 @@ Provides:
 
 from __future__ import annotations
 
-import logging
 from pathlib import Path
 from typing import TYPE_CHECKING
-
-from .._errors import RedactedError
 
 if TYPE_CHECKING:
     from .base import StepBase
@@ -199,9 +196,8 @@ def load_custom_steps(project_root: Path) -> list[str]:
                         k for k in _sys.modules if k.startswith(submodule_prefix)
                     ]:
                         _sys.modules.pop(_mod_key, None)
-        except Exception as exc:
-            logging.getLogger(__name__).debug(
-                "Skipping broken workflow step package", exc_info=RedactedError(exc)
-            )
+        except Exception:  # noqa: BLE001  # nosec B112
+            # Silently skip broken step packages at load time
+            continue
 
     return loaded
