@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import shutil
 import sys
@@ -23,6 +24,7 @@ from .._assets import (
     get_speckit_version,
 )
 from .._console import StepTracker, console, select_with_arrows, show_banner
+from .._errors import RedactedError
 from .._utils import check_tool
 
 
@@ -59,7 +61,7 @@ def ensure_constitution_from_template(
             tracker.complete("constitution", "copied from template")
         else:
             console.print("[cyan]Initialized constitution from template[/cyan]")
-    except Exception as e:
+    except OSError as e:
         if tracker:
             tracker.add("constitution", "Constitution setup")
             tracker.error("constitution", str(e))
@@ -485,6 +487,9 @@ def register(app: typer.Typer) -> None:
                     else:
                         tracker.skip("workflow", "bundled workflow not found")
                 except Exception as wf_err:
+                    logging.getLogger(__name__).debug(
+                        "Bundled workflow installation failed", exc_info=RedactedError(wf_err)
+                    )
                     sanitized_wf = str(wf_err).replace("\n", " ").strip()
                     tracker.error("workflow", f"install failed: {sanitized_wf[:120]}")
 
@@ -568,6 +573,9 @@ def register(app: typer.Typer) -> None:
                                             except OSError:
                                                 pass
                     except Exception as preset_err:
+                        logging.getLogger(__name__).debug(
+                            "Preset installation failed", exc_info=RedactedError(preset_err)
+                        )
                         _print_cli_warning(
                             "install",
                             "preset",
@@ -608,7 +616,7 @@ def register(app: typer.Typer) -> None:
                     )
                 if not here and project_path.exists() and not dir_existed_before:
                     shutil.rmtree(project_path)
-                raise typer.Exit(1)
+                raise typer.Exit(1) from e
             finally:
                 pass
 
@@ -708,8 +716,8 @@ def register(app: typer.Typer) -> None:
 
         from .._invocation_style import (
             is_dollar_skills_agent as _is_dollar_skills_agent,
-            is_slash_skills_agent as _is_slash_skills_agent,
         )
+        from .._invocation_style import is_slash_skills_agent as _is_slash_skills_agent
 
         # `_is_skills_integration` means the integration is installed in
         # skills mode, which is the semantic equivalent of `ai_skills_enabled`

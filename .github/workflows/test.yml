@@ -9,42 +9,96 @@ on:
   pull_request:
 
 jobs:
+  scope:
+    name: Python validation scope
+    uses: ./.github/workflows/docs-only.yml
+
   ruff:
+    needs: scope
+    if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - &require-route
+        name: Validate the scope result
+        env:
+          RESULT: ${{ needs.scope.result }}
+          ROUTE: ${{ needs.scope.outputs.route }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RESULT" == success && ( "$ROUTE" == full || "$ROUTE" == docs ) ]] || exit 1
+      - &checkout-inputs
+        name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - &verify-inputs
+        name: Verify that only root AGENTS.md changed
+        if: needs.scope.outputs.route == 'docs'
+        env:
+          MERGE: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+          TARGET: ${{ github.base_ref }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          PROPOSAL: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$EVENT" == pull_request && "$TARGET" == main ]] || exit 1
+          [[ "$MERGE" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          [[ "$BASE" =~ ^[0-9a-f]{40}$ && "$PROPOSAL" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          [[ "$(git rev-list --parents -1 HEAD)" == "$MERGE $BASE $PROPOSAL" ]] || exit 1
+          proposal_tree=$(git rev-parse "$PROPOSAL^{tree}")
+          merge_tree=$(git rev-parse "HEAD^{tree}")
+          [[ "$proposal_tree" == "$merge_tree" ]] || exit 1
+          git diff --no-ext-diff --no-textconv --ignore-submodules=none --exit-code --quiet \
+            "$BASE" HEAD -- . ':(exclude,top)AGENTS.md' || exit 1
+          echo "Verified unchanged implementation inputs at $PROPOSAL. Runtime tests were not run." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Install uv
+        if: needs.scope.outputs.route == 'full'
         uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39 # v8.2.0
 
       - name: Set up Python
+        if: needs.scope.outputs.route == 'full'
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.14"
 
       - name: Run ruff check
-        run: uvx ruff check src/
+        if: needs.scope.outputs.route == 'full'
+        env:
+          RUFF_VERSION: "0.17.8"
+        run: |
+          uvx "ruff@${RUFF_VERSION}" --version
+          uvx "ruff@${RUFF_VERSION}" check src/
 
   pytest:
+    needs: scope
+    if: always()
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ["3.13", "3.14"]
     steps:
-      - name: Checkout
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - *require-route
+      - *checkout-inputs
+      - *verify-inputs
 
       - name: Install uv
+        if: needs.scope.outputs.route == 'full'
         uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39 # v8.2.0
 
       - name: Set up Python ${{ matrix.python-version }}
+        if: needs.scope.outputs.route == 'full'
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: ${{ matrix.python-version }}
 
       - name: Install dependencies
+        if: needs.scope.outputs.route == 'full'
         run: uv sync --extra test
 
       # On windows-latest, bash tests auto-skip unless Git-for-Windows
@@ -52,4 +106,5 @@ jobs:
       # because it cannot handle native Windows paths in test fixtures.
       # See tests/conftest.py::_has_working_bash() for details.
       - name: Run tests
+        if: needs.scope.outputs.route == 'full'
         run: uv run pytest

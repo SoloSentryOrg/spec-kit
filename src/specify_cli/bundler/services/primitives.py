@@ -169,7 +169,7 @@ class _PresetKindManager:
     def remove(self, component: ComponentRef) -> None:
         try:
             self._manager.remove(component.id)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             raise BundlerError(
                 f"Failed to remove preset '{component.id}': {exc}"
             ) from exc
@@ -239,7 +239,7 @@ class _ExtensionKindManager:
     def remove(self, component: ComponentRef) -> None:
         try:
             self._manager.remove(component.id)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             raise BundlerError(
                 f"Failed to remove extension '{component.id}': {exc}"
             ) from exc

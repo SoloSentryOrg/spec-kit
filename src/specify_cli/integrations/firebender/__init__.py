@@ -7,19 +7,21 @@ so Spec Kit installs its command templates as ``.mdc`` command files. The manage
 context section (when used) is owned by the ``agent-context`` extension.
 """
 
+from typing import Any, ClassVar
+
 from ..base import MarkdownIntegration
 
 
 class FirebenderIntegration(MarkdownIntegration):
     key = "firebender"
-    config = {
+    config: ClassVar[dict[str, Any]] = {
         "name": "Firebender",
         "folder": ".firebender/",
         "commands_subdir": "commands",
         "install_url": "https://firebender.com/",
         "requires_cli": False,
     }
-    registrar_config = {
+    registrar_config: ClassVar[dict[str, Any]] = {
         "dir": ".firebender/commands",
         "format": "markdown",
         "args": "$ARGUMENTS",

@@ -8,6 +8,8 @@ for template- and script-driven workflows such as spec-kit.
 
 from __future__ import annotations
 
+from typing import Any, ClassVar
+
 from ..base import IntegrationOption, SkillsIntegration
 
 
@@ -15,14 +17,14 @@ class ZcodeIntegration(SkillsIntegration):
     """Integration for ZCode CLI (Z.AI)."""
 
     key = "zcode"
-    config = {
+    config: ClassVar[dict[str, Any]] = {
         "name": "ZCode",
         "folder": ".zcode/",
         "commands_subdir": "skills",
         "install_url": "https://zcode.z.ai/",
         "requires_cli": True,
     }
-    registrar_config = {
+    registrar_config: ClassVar[dict[str, Any]] = {
         "dir": ".zcode/skills",
         "format": "markdown",
         "args": "$ARGUMENTS",
