@@ -1,36 +1,36 @@
 # SPDX-License-Identifier: MIT
-# Open or update a PR to main. Git and Python 3 are supplied by the runner.
-# The result is documentation evidence only. Never gate a required job on it.
+# README.md is a package input and docs/ feeds the site. Only root AGENTS.md qualifies.
 name: Documentation scope
-
 on:
-  pull_request:
-    branches: [main]
+  workflow_call:
+    outputs:
+      route:
+        description: Validated documentation or full verification
+        value: ${{ jobs.scope.outputs.route }}
 
 permissions:
   contents: read
 
-concurrency:
-  group: documentation-scope-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 jobs:
-  docs-scope:
+  scope:
     name: Documentation scope and validation
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
-      docs_only: ${{ steps.inspect.outputs.docs_only }}
+      route: ${{ steps.inspect.outputs.route }}
     steps:
       - name: Fetch the proposed merge and both parents
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # source tag: v7.0.0
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           fetch-depth: 2
           persist-credentials: false
       - name: Check the full diff and validate eligible Markdown
         id: inspect
         env:
+          MERGE: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+          TARGET: ${{ github.base_ref }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
         shell: python3 -I {0}
@@ -47,7 +47,9 @@ jobs:
               )
 
           def inspect():
-              base, head, merge = (os.environ[key] for key in ("PR_BASE", "PR_HEAD", "GITHUB_SHA"))
+              if os.environ["EVENT"] != "pull_request" or os.environ["TARGET"] != "main":
+                  return False, "full validation outside pull requests to main"
+              base, head, merge = (os.environ[key] for key in ("PR_BASE", "PR_HEAD", "MERGE"))
               if not all(re.fullmatch("[0-9a-f]{40}", sha) for sha in (base, head, merge)):
                   raise SystemExit("Invalid event revision")
               parents = git("rev-list", "--parents", "-1", "HEAD").decode().split()
@@ -77,7 +79,7 @@ jobs:
                       (b":000000", b"100644", b"A"), (b":100644", b"100644", b"M")
                   }:
                       return False, "change type or file mode requires full review"
-                  if not re.fullmatch(rb"AGENTS\.md|README\.md|docs/(?:[\w-]+/)*[\w-]+\.md", path):
+                  if path != b"AGENTS.md":
                       return False, "outside the documentation allowlist"
                   blobs.append(new.decode("ascii"))
 
@@ -100,7 +102,8 @@ jobs:
           eligible, detail = inspect()
           route = "Docs only" if eligible else "Full CI"
           with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
-              print("docs_only=" + str(eligible).lower(), file=output)
+              print("route=docs" if eligible else "route=full", file=output)
           with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary:
               print(f"**{route}** — {detail}. All required checks still apply.", file=summary)
-              print(os.environ["PR_BASE"], "→", os.environ["PR_HEAD"], file=summary)
+              if eligible:
+                  print(os.environ["PR_BASE"], "→", os.environ["PR_HEAD"], file=summary)
