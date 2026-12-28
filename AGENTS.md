@@ -19,6 +19,9 @@ The toolkit supports multiple AI coding assistants, allowing teams to use their 
 - Use pull requests for `main`, require current-head checks to pass, resolve review findings, and perform a secure review before merge. Do not merge with open security findings or failed required checks.
 - Track organization governance delivery through central issue `SoloSentryOrg/github-enterprise-management-solosentry#12` and Project 9 until rollout acceptance criteria and verification are complete.
 - Include a short `Complexity removed or justified` statement for workflow, security-control, or governance changes.
+- Apply the four plain language principles of ISO 24495-1:2023
+  to all communications and documents. Ensure information is
+  relevant, findable, understandable and usable.
 
 ---
 
