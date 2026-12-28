@@ -7,6 +7,8 @@ slash-command menu.
 
 from __future__ import annotations
 
+from typing import Any, ClassVar
+
 from ..base import IntegrationOption, SkillsIntegration
 
 
@@ -14,14 +16,14 @@ class ZedIntegration(SkillsIntegration):
     """Integration for Zed editor skills."""
 
     key = "zed"
-    config = {
+    config: ClassVar[dict[str, Any]] = {
         "name": "Zed",
         "folder": ".agents/",
         "commands_subdir": "skills",
         "install_url": None,
         "requires_cli": False,
     }
-    registrar_config = {
+    registrar_config: ClassVar[dict[str, Any]] = {
         "dir": ".agents/skills",
         "format": "markdown",
         "args": "$ARGUMENTS",

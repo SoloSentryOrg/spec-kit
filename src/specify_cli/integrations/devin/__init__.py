@@ -10,6 +10,8 @@ See: https://cli.devin.ai/docs/extensibility/skills/overview
 
 from __future__ import annotations
 
+from typing import Any, ClassVar
+
 from ..base import IntegrationOption, SkillsIntegration
 
 
@@ -17,14 +19,14 @@ class DevinIntegration(SkillsIntegration):
     """Integration for Cognition AI's Devin for Terminal."""
 
     key = "devin"
-    config = {
+    config: ClassVar[dict[str, Any]] = {
         "name": "Devin for Terminal",
         "folder": ".devin/",
         "commands_subdir": "skills",
         "install_url": "https://cli.devin.ai/docs",
         "requires_cli": True,
     }
-    registrar_config = {
+    registrar_config: ClassVar[dict[str, Any]] = {
         "dir": ".devin/skills",
         "format": "markdown",
         "args": "$ARGUMENTS",

@@ -1,26 +1,31 @@
 """specify integration helpers — internal utilities shared across command modules."""
 from __future__ import annotations
 
+import logging
 import os
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 import typer
 
 from .._agent_config import SCRIPT_TYPE_CHOICES
 from .._console import console
+from .._errors import RedactedError
 from ..integration_runtime import (
     invoke_separator_for_integration as _invoke_separator_for_integration,
-    resolve_integration_options as _resolve_integration_options_impl,
-    with_integration_setting as _with_integration_setting,
 )
+from ..integration_runtime import (
+    resolve_integration_options as _resolve_integration_options_impl,
+)
+from ..integration_runtime import with_integration_setting as _with_integration_setting
 from ..integration_state import (
     INTEGRATION_JSON,
     INTEGRATION_STATE_SCHEMA,
-    integration_setting as _integration_setting,
-    try_read_integration_json as _try_read_integration_json,
-    write_integration_json as _write_integration_json_file,
 )
+from ..integration_state import integration_setting as _integration_setting
+from ..integration_state import try_read_integration_json as _try_read_integration_json
+from ..integration_state import write_integration_json as _write_integration_json_file
 
 
 def _get_speckit_version() -> str:
@@ -30,7 +35,7 @@ def _get_speckit_version() -> str:
     that monkeypatch ``specify_cli.integrations._commands.get_speckit_version``
     still affect helpers called from the command handlers.
     """
-    from . import _commands  # noqa: PLC0415 — intentional late import to avoid circular + enable patching
+    from . import _commands
     return _commands.get_speckit_version()
 
 
@@ -362,6 +367,9 @@ def _best_effort_extension_op(
         ext_mgr = ExtensionManager(project_root)
         op(ext_mgr, agent_key)
     except Exception as ext_err:
+        logging.getLogger(__name__).debug(
+            "Extension synchronisation failed", exc_info=RedactedError(ext_err)
+        )
         from .. import _print_cli_warning
 
         _print_cli_warning(phase, "integration", agent_key, ext_err, continuing=continuing)

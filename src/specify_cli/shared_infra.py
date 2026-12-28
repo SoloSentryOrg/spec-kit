@@ -327,10 +327,9 @@ def refresh_shared_templates(
         dst = dest_templates / src.name
         _ensure_safe_shared_destination(project_path, dst)
         rel = dst.relative_to(project_path).as_posix()
-        if dst.exists() and not force:
-            if rel not in tracked_files or rel in modified:
-                skipped_files.append(rel)
-                continue
+        if dst.exists() and not force and (rel not in tracked_files or rel in modified):
+            skipped_files.append(rel)
+            continue
 
         content = src.read_text(encoding="utf-8")
         content = IntegrationBase.resolve_command_refs(content, invoke_separator)

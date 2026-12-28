@@ -7,7 +7,7 @@ Vibe uses ``.vibe/skills/speckit-<name>/SKILL.md`` layout (enforced since v2.0.0
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 from ..base import IntegrationOption, SkillsIntegration
 from ..manifest import IntegrationManifest
@@ -15,14 +15,14 @@ from ..manifest import IntegrationManifest
 
 class VibeIntegration(SkillsIntegration):
     key = "vibe"
-    config = {
+    config: ClassVar[dict[str, Any]] = {
         "name": "Mistral Vibe",
         "folder": ".vibe/",
         "commands_subdir": "skills",
         "install_url": "https://github.com/mistralai/mistral-vibe",
         "requires_cli": True,
     }
-    registrar_config = {
+    registrar_config: ClassVar[dict[str, Any]] = {
         "dir": ".vibe/skills",
         "format": "markdown",
         "args": "$ARGUMENTS",

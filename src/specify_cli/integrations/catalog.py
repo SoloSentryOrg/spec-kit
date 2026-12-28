@@ -14,15 +14,14 @@ import json
 import os
 import re
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import yaml
 from packaging import version as pkg_version
 
 from ..catalogs import CatalogEntry, CatalogStackBase
-
 
 # ---------------------------------------------------------------------------
 # Errors
@@ -72,7 +71,7 @@ class IntegrationCatalog(CatalogStackBase):
         self.project_root = project_root
         self.cache_dir = project_root / ".specify" / "integrations" / ".cache"
 
-    def get_active_catalogs(self) -> List[IntegrationCatalogEntry]:
+    def get_active_catalogs(self) -> list[IntegrationCatalogEntry]:
         """Return the ordered list of active integration catalogs.
 
         Resolution:
@@ -86,14 +85,16 @@ class IntegrationCatalog(CatalogStackBase):
         env_value = os.environ.get("SPECKIT_INTEGRATION_CATALOG_URL", "").strip()
         if env_value:
             self._validate_catalog_url(env_value)
-            if env_value != self.DEFAULT_CATALOG_URL:
-                if not getattr(self, "_non_default_catalog_warning_shown", False):
-                    print(
-                        "Warning: Using non-default integration catalog. "
-                        "Only use catalogs from sources you trust.",
-                        file=sys.stderr,
-                    )
-                    self._non_default_catalog_warning_shown = True
+            if (
+                env_value != self.DEFAULT_CATALOG_URL
+                and not getattr(self, "_non_default_catalog_warning_shown", False)
+            ):
+                print(
+                    "Warning: Using non-default integration catalog. "
+                    "Only use catalogs from sources you trust.",
+                    file=sys.stderr,
+                )
+                self._non_default_catalog_warning_shown = True
             return [
                 IntegrationCatalogEntry(
                     url=env_value,
@@ -137,7 +138,7 @@ class IntegrationCatalog(CatalogStackBase):
         self,
         entry: IntegrationCatalogEntry,
         force_refresh: bool = False,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Fetch one catalog, with per-URL caching."""
         import urllib.error
 
@@ -150,8 +151,8 @@ class IntegrationCatalog(CatalogStackBase):
                 meta = json.loads(cache_meta.read_text(encoding="utf-8"))
                 cached_at = datetime.fromisoformat(meta.get("cached_at", ""))
                 if cached_at.tzinfo is None:
-                    cached_at = cached_at.replace(tzinfo=timezone.utc)
-                age = (datetime.now(timezone.utc) - cached_at).total_seconds()
+                    cached_at = cached_at.replace(tzinfo=UTC)
+                age = (datetime.now(UTC) - cached_at).total_seconds()
                 if age < self.CACHE_DURATION:
                     return json.loads(cache_file.read_text(encoding="utf-8"))
             except (json.JSONDecodeError, ValueError, KeyError, TypeError, AttributeError, OSError, UnicodeError):
@@ -194,7 +195,7 @@ class IntegrationCatalog(CatalogStackBase):
                 cache_meta.write_text(
                     json.dumps(
                         {
-                            "cached_at": datetime.now(timezone.utc).isoformat(),
+                            "cached_at": datetime.now(UTC).isoformat(),
                             "catalog_url": entry.url,
                         },
                         indent=2,
@@ -216,7 +217,7 @@ class IntegrationCatalog(CatalogStackBase):
 
     def _get_merged_integrations(
         self, force_refresh: bool = False
-    ) -> List[Dict[str, Any]]:
+    ) -> list[dict[str, Any]]:
         """Fetch and merge integrations from all active catalogs.
 
         Catalogs are processed in the order returned by
@@ -227,7 +228,7 @@ class IntegrationCatalog(CatalogStackBase):
         import sys
 
         active = self.get_active_catalogs()
-        merged: Dict[str, Dict[str, Any]] = {}
+        merged: dict[str, dict[str, Any]] = {}
         any_success = False
 
         for entry in active:
@@ -263,12 +264,12 @@ class IntegrationCatalog(CatalogStackBase):
 
     def search(
         self,
-        query: Optional[str] = None,
-        tag: Optional[str] = None,
-        author: Optional[str] = None,
-    ) -> List[Dict[str, Any]]:
+        query: str | None = None,
+        tag: str | None = None,
+        author: str | None = None,
+    ) -> list[dict[str, Any]]:
         """Search catalogs for integrations matching the given filters."""
-        results: List[Dict[str, Any]] = []
+        results: list[dict[str, Any]] = []
         for item in self._get_merged_integrations():
             author_val = item.get("author", "")
             if not isinstance(author_val, str):
@@ -301,7 +302,7 @@ class IntegrationCatalog(CatalogStackBase):
 
     def get_integration_info(
         self, integration_id: str
-    ) -> Optional[Dict[str, Any]]:
+    ) -> dict[str, Any] | None:
         """Return catalog metadata for a single integration, or None."""
         for item in self._get_merged_integrations():
             if item["id"] == integration_id:
@@ -319,7 +320,7 @@ class IntegrationCatalog(CatalogStackBase):
 
     # -- Catalog-source management ----------------------------------------
 
-    def get_catalog_configs(self) -> List[Dict[str, Any]]:
+    def get_catalog_configs(self) -> list[dict[str, Any]]:
         """Return the active catalog stack as a list of dicts.
 
         Thin adapter over :meth:`get_active_catalogs` that yields plain dicts
@@ -336,7 +337,7 @@ class IntegrationCatalog(CatalogStackBase):
             for e in self.get_active_catalogs()
         ]
 
-    def get_project_catalog_configs(self) -> Optional[List[Dict[str, Any]]]:
+    def get_project_catalog_configs(self) -> list[dict[str, Any]] | None:
         """Return removable project-level catalog config entries, if configured."""
         config_path = self.project_root / ".specify" / self.CONFIG_FILENAME
         entries = self._load_catalog_config(config_path)
@@ -353,7 +354,7 @@ class IntegrationCatalog(CatalogStackBase):
             for e in entries
         ]
 
-    def add_catalog(self, url: str, name: Optional[str] = None) -> None:
+    def add_catalog(self, url: str, name: str | None = None) -> None:
         """Add a catalog source to the project-level config file.
 
         The URL is normalized (whitespace stripped) and validated before being
@@ -368,7 +369,7 @@ class IntegrationCatalog(CatalogStackBase):
         self._validate_catalog_url(url)
         config_path = self.project_root / ".specify" / self.CONFIG_FILENAME
 
-        data: Dict[str, Any] = {"catalogs": []}
+        data: dict[str, Any] = {"catalogs": []}
         if config_path.exists():
             try:
                 raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))
@@ -395,7 +396,7 @@ class IntegrationCatalog(CatalogStackBase):
         # Validate each existing entry before mutating anything. Fail fast so
         # we don't silently preserve a corrupt sibling entry or derive a new
         # priority from a bogus value.
-        existing_priorities: List[int] = []
+        existing_priorities: list[int] = []
         valid_catalog_count = 0
         for idx, cat in enumerate(catalogs):
             if not isinstance(cat, dict):
@@ -526,7 +527,7 @@ class IntegrationCatalog(CatalogStackBase):
                 return False
             return bool(str(raw_url).strip())
 
-        priority_pairs: List[Tuple[int, int]] = []
+        priority_pairs: list[tuple[int, int]] = []
         for yaml_idx, item in enumerate(catalogs):
             if not _is_removable_catalog_entry(item):
                 continue
@@ -546,7 +547,7 @@ class IntegrationCatalog(CatalogStackBase):
             )
         # Stable sort: ties keep their YAML order, matching list-view ordering.
         priority_pairs.sort(key=lambda p: p[0])
-        display_order: List[int] = [yaml_idx for _, yaml_idx in priority_pairs]
+        display_order: list[int] = [yaml_idx for _, yaml_idx in priority_pairs]
 
         if index < 0 or index >= len(display_order):
             raise IntegrationValidationError(
@@ -623,7 +624,7 @@ class IntegrationDescriptor:
     """
 
     SCHEMA_VERSION = "1.0"
-    REQUIRED_TOP_LEVEL = ["schema_version", "integration", "requires", "provides"]
+    REQUIRED_TOP_LEVEL = ("schema_version", "integration", "requires", "provides")
 
     def __init__(self, descriptor_path: Path) -> None:
         self.path = descriptor_path
@@ -798,15 +799,15 @@ class IntegrationDescriptor:
         return self.data["requires"]["speckit_version"]
 
     @property
-    def commands(self) -> List[Dict[str, Any]]:
+    def commands(self) -> list[dict[str, Any]]:
         return self.data.get("provides", {}).get("commands", [])
 
     @property
-    def scripts(self) -> List[str]:
+    def scripts(self) -> list[str]:
         return self.data.get("provides", {}).get("scripts", [])
 
     @property
-    def tools(self) -> List[Dict[str, Any]]:
+    def tools(self) -> list[dict[str, Any]]:
         return self.data.get("requires", {}).get("tools") or []
 
     def get_hash(self) -> str:

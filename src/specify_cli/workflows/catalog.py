@@ -15,11 +15,11 @@ import json
 import os
 import time
 from dataclasses import dataclass
+from datetime import UTC
 from pathlib import Path
 from typing import Any
 
 import yaml
-
 
 # ---------------------------------------------------------------------------
 # Errors
@@ -90,13 +90,13 @@ class WorkflowRegistry:
 
     def add(self, workflow_id: str, metadata: dict[str, Any]) -> None:
         """Add or update an installed workflow entry."""
-        from datetime import datetime, timezone
+        from datetime import datetime
 
         existing = self.data["workflows"].get(workflow_id, {})
         metadata["installed_at"] = existing.get(
-            "installed_at", datetime.now(timezone.utc).isoformat()
+            "installed_at", datetime.now(UTC).isoformat()
         )
-        metadata["updated_at"] = datetime.now(timezone.utc).isoformat()
+        metadata["updated_at"] = datetime.now(UTC).isoformat()
         self.data["workflows"][workflow_id] = metadata
         self.save()
 
@@ -329,6 +329,7 @@ class WorkflowCatalog:
 
         # Fetch from URL — validate scheme before opening and after redirects
         from urllib.parse import urlparse
+
         from specify_cli.authentication.http import open_url as _open_url
 
         def _validate_catalog_url(url: str) -> None:
@@ -697,14 +698,14 @@ class StepRegistry:
     def add(self, step_id: str, metadata: dict[str, Any]) -> None:
         """Add or update an installed step entry."""
         import copy
-        from datetime import datetime, timezone
+        from datetime import datetime
 
         existing = self.data["steps"].get(step_id, {})
         metadata_to_store = copy.deepcopy(metadata)
         metadata_to_store["installed_at"] = existing.get(
-            "installed_at", datetime.now(timezone.utc).isoformat()
+            "installed_at", datetime.now(UTC).isoformat()
         )
-        metadata_to_store["updated_at"] = datetime.now(timezone.utc).isoformat()
+        metadata_to_store["updated_at"] = datetime.now(UTC).isoformat()
         self.data["steps"][step_id] = metadata_to_store
         self.save()
 
@@ -946,6 +947,7 @@ class StepCatalog:
                 pass
 
         from urllib.parse import urlparse
+
         from specify_cli.authentication.http import open_url as _open_url
 
         def _validate_url(url: str) -> None:

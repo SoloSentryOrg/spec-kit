@@ -68,7 +68,7 @@ class AzureDevOpsAuth(AuthProvider):
     def _acquire_via_az_cli() -> str | None:
         """Run ``az account get-access-token`` and return the access token."""
         try:
-            result = subprocess.run(  # noqa: S603, S607  # nosec B603 B607
+            result = subprocess.run(  # nosec B603 B607
                 [
                     "az",
                     "account",
