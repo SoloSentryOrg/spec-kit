@@ -22,6 +22,26 @@ The toolkit supports multiple AI coding assistants, allowing teams to use their 
 
 ---
 
+## Plain language and delivery
+
+- Lead with the answer or decision (BLUF). Use bullets for up to five priorities,
+  then give any necessary detail. Respect the requested format.
+- Default to UK English (`en-GB`) unless another language or variant is requested.
+  Preserve exact quotations, code, identifiers and project terminology.
+- Apply the public principles of ISO 24495-1:2023. Include what readers need,
+  make it easy to find, explain it clearly and check they can use it. Preserve
+  uncertainty and exceptions. This review cannot establish formal conformity.
+- Use `$iso-24495-plain-language` for drafting, editing and review. Read
+  `.agents/skills/iso-24495-plain-language/SKILL.md` from the repository root.
+- For new or edited Word files, use the approved proofing tool in a trusted
+  environment. Run `docx_language.py enforce` then `check` with the same file
+  and `--language` locale. Block delivery if the tool or a passing check is missing.
+- Where available, use current Astra for coordination. Delegate only when
+  useful, with clear ownership and separate edits. Verify results independently.
+- Follow applicable OWASP guidance. Review changes before committing or pushing
+  to the default branch. If there are security findings, stop, propose fixes
+  and ask for a decision. Preserve all project review and approval requirements.
+
 ## Integration Architecture
 
 Each AI agent is a self-contained **integration subpackage** under `src/specify_cli/integrations/<key>/`. The subpackage exposes a single class that declares all metadata and inherits setup/teardown logic from a base class. Built-in integrations are then instantiated and added to the global `INTEGRATION_REGISTRY` by `src/specify_cli/integrations/__init__.py` via `_register_builtins()`.
