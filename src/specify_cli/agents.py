@@ -11,7 +11,7 @@ import platform
 import re
 from copy import deepcopy
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, ClassVar
 
 import yaml
 
@@ -53,7 +53,7 @@ class CommandRegistrar:
 
     # Derived from INTEGRATION_REGISTRY — single source of truth.
     # Populated lazily via _ensure_configs() on first use.
-    AGENT_CONFIGS: dict[str, dict[str, Any]] = {}
+    AGENT_CONFIGS: ClassVar[dict[str, dict[str, Any]]] = {}
     _configs_loaded: bool = False
 
     def __init__(self) -> None:
@@ -197,7 +197,7 @@ class CommandRegistrar:
         )
 
     def render_markdown_command(
-        self, frontmatter: dict, body: str, source_id: str, context_note: str = None
+        self, frontmatter: dict, body: str, source_id: str, context_note: str | None = None
     ) -> str:
         """Render command in Markdown format.
 
@@ -366,9 +366,9 @@ class CommandRegistrar:
 
     @staticmethod
     def apply_argument_hint(
-        source_frontmatter: Dict[str, Any],
-        skill_frontmatter: Dict[str, Any],
-        integration: Optional[object] = None,
+        source_frontmatter: dict[str, Any],
+        skill_frontmatter: dict[str, Any],
+        integration: object | None = None,
     ) -> None:
         """Carry a command's ``argument-hint`` into its generated skill frontmatter.
 
@@ -452,7 +452,7 @@ class CommandRegistrar:
 
     @staticmethod
     def _compute_output_name(
-        agent_name: str, cmd_name: str, agent_config: Dict[str, Any]
+        agent_name: str, cmd_name: str, agent_config: dict[str, Any]
     ) -> str:
         """Compute the on-disk command or skill name for an agent."""
         if agent_config["extension"] != "/SKILL.md":
@@ -462,8 +462,7 @@ class CommandRegistrar:
             return cmd_name
 
         short_name = cmd_name
-        if short_name.startswith("speckit."):
-            short_name = short_name[len("speckit.") :]
+        short_name = short_name.removeprefix("speckit.")
         short_name = short_name.replace(".", "-")
 
         return f"speckit-{short_name}"
@@ -503,7 +502,7 @@ class CommandRegistrar:
         )
 
     @staticmethod
-    def _active_skills_agent(project_root: Path) -> Optional[str]:
+    def _active_skills_agent(project_root: Path) -> str | None:
         """Return the initialized skills-backed agent, if skills mode is active."""
         opts = load_init_options(project_root)
         if not isinstance(opts, dict):
@@ -521,14 +520,14 @@ class CommandRegistrar:
     def register_commands(
         self,
         agent_name: str,
-        commands: List[Dict[str, Any]],
+        commands: list[dict[str, Any]],
         source_id: str,
         source_dir: Path,
         project_root: Path,
-        context_note: str = None,
-        _resolved_dir: Path = None,
+        context_note: str | None = None,
+        _resolved_dir: Path | None = None,
         link_outputs: bool = False,
-    ) -> List[str]:
+    ) -> list[str]:
         """Register commands for a specific agent.
 
         Args:
@@ -637,7 +636,7 @@ class CommandRegistrar:
             # which propagates each integration's invoke_separator class attribute).
             # Deferred import of IntegrationBase avoids a circular import at module load
             # (base.py itself imports CommandRegistrar lazily).
-            from specify_cli.integrations.base import IntegrationBase  # noqa: PLC0415
+            from specify_cli.integrations.base import IntegrationBase
 
             _sep = agent_config.get("invoke_separator", ".")
             body = IntegrationBase.resolve_command_refs(body, _sep)
@@ -874,14 +873,14 @@ class CommandRegistrar:
 
     def register_commands_for_all_agents(
         self,
-        commands: List[Dict[str, Any]],
+        commands: list[dict[str, Any]],
         source_id: str,
         source_dir: Path,
         project_root: Path,
-        context_note: str = None,
+        context_note: str | None = None,
         link_outputs: bool = False,
         create_missing_active_skills_dir: bool = False,
-    ) -> Dict[str, List[str]]:
+    ) -> dict[str, list[str]]:
         """Register commands for all detected agents in the project.
 
         Args:
@@ -908,7 +907,7 @@ class CommandRegistrar:
             self._active_skills_agent(project_root)
             if create_missing_active_skills_dir else None
         )
-        active_skills_dir: Optional[Path] = None
+        active_skills_dir: Path | None = None
         if active_skills_agent:
             active_skills_config = self.AGENT_CONFIGS.get(active_skills_agent)
             if (
@@ -918,13 +917,13 @@ class CommandRegistrar:
                 active_skills_dir = self._resolve_agent_dir(
                     active_skills_agent, active_skills_config, project_root,
                 )
-        active_created_skills_dir: Optional[Path] = None
+        active_created_skills_dir: Path | None = None
         for agent_name, agent_config in self.AGENT_CONFIGS.items():
             active_skills_output = (
                 agent_name == active_skills_agent
                 and agent_config.get("extension") == "/SKILL.md"
             )
-            recovered_active_skills_dir: Optional[Path] = None
+            recovered_active_skills_dir: Path | None = None
             # Check detect_dir first (project-local marker) if configured,
             # falling back to the resolved dir for output.  This prevents
             # global dirs (e.g. ~/.hermes/skills) from causing false
@@ -1017,13 +1016,13 @@ class CommandRegistrar:
 
     def register_commands_for_non_skill_agents(
         self,
-        commands: List[Dict[str, Any]],
+        commands: list[dict[str, Any]],
         source_id: str,
         source_dir: Path,
         project_root: Path,
-        context_note: Optional[str] = None,
+        context_note: str | None = None,
         link_outputs: bool = False,
-    ) -> Dict[str, List[str]]:
+    ) -> dict[str, list[str]]:
         """Register commands for all non-skill agents in the project.
 
         Like register_commands_for_all_agents but skips skill-based agents
@@ -1074,7 +1073,7 @@ class CommandRegistrar:
         return results
 
     def unregister_commands(
-        self, registered_commands: Dict[str, List[str]], project_root: Path
+        self, registered_commands: dict[str, list[str]], project_root: Path
     ) -> None:
         """Remove previously registered command files from agent directories.
 

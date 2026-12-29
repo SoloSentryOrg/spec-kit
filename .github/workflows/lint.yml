@@ -8,6 +8,10 @@ on:
   pull_request:
 
 jobs:
+  scope:
+    name: Shell validation scope
+    uses: ./.github/workflows/docs-only.yml
+
   markdownlint:
     runs-on: ubuntu-latest
     steps:
@@ -44,15 +48,50 @@ jobs:
             !extensions/**/*.md
 
   shellcheck:
+    needs: scope
+    if: always()
     runs-on: ubuntu-latest
     steps:
+      - name: Validate the scope result
+        env:
+          RESULT: ${{ needs.scope.result }}
+          ROUTE: ${{ needs.scope.outputs.route }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RESULT" == success && ( "$ROUTE" == full || "$ROUTE" == docs ) ]] || exit 1
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify that only root AGENTS.md changed
+        if: needs.scope.outputs.route == 'docs'
+        env:
+          MERGE: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+          TARGET: ${{ github.base_ref }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          PROPOSAL: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$EVENT" == pull_request && "$TARGET" == main ]] || exit 1
+          [[ "$MERGE" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          [[ "$BASE" =~ ^[0-9a-f]{40}$ && "$PROPOSAL" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          [[ "$(git rev-list --parents -1 HEAD)" == "$MERGE $BASE $PROPOSAL" ]] || exit 1
+          proposal_tree=$(git rev-parse "$PROPOSAL^{tree}")
+          merge_tree=$(git rev-parse "HEAD^{tree}")
+          [[ "$proposal_tree" == "$merge_tree" ]] || exit 1
+          git diff --no-ext-diff --no-textconv --ignore-submodules=none --exit-code --quiet \
+            "$BASE" HEAD -- . ':(exclude,top)AGENTS.md' || exit 1
+          echo "Verified unchanged implementation inputs at $PROPOSAL. Runtime tests were not run." >> "$GITHUB_STEP_SUMMARY"
 
       # shellcheck is preinstalled on ubuntu-latest runners.
       # Start at --severity=error to block real bugs without flagging style
       # (notably SC2155). Tighten in a follow-up after cleanup.
       - name: Run shellcheck on shell scripts
+        if: needs.scope.outputs.route == 'full'
         run: git ls-files -z -- '*.sh' | xargs -0 shellcheck --severity=error
 
       # macOS ships bash 3.2, where bash 4+ case-modification parameter
@@ -60,6 +99,7 @@ jobs:
       # from the shebang and cannot flag these, so guard explicitly; use tr
       # for portable case conversion.
       - name: Reject bash 4+ case-modification expansions
+        if: needs.scope.outputs.route == 'full'
         run: |
           matches=$(git ls-files -z -- '*.sh' | xargs -0 grep -nE '\$\{[A-Za-z_][A-Za-z0-9_]*(\[[^]]*\])?(\^\^?|,,?|~~?|@[UuLl])[^}]*\}' || true)
           if [ -n "$matches" ]; then

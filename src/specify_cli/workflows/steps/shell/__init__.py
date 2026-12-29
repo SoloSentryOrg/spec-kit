@@ -61,6 +61,7 @@ class ShellStep(StepBase):
         try:
             proc = subprocess.run(  # noqa: S602 -- guarded shell feature; see NOTE. # nosec B602
                 run_cmd,
+                check=False,
                 shell=True,
                 capture_output=True,
                 text=True,

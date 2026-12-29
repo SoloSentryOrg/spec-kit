@@ -137,6 +137,7 @@ class PromptStep(StepBase):
         try:
             result = subprocess.run(  # nosec B603
                 exec_args,
+                check=False,
                 text=True,
                 cwd=str(project_root),
             )

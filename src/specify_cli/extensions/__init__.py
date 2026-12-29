@@ -8,18 +8,21 @@ without bloating the core framework.
 
 from __future__ import annotations
 
+import builtins
 import copy
 import hashlib
 import json
+import logging
 import os
 import re
 import shutil
 import tempfile
 import zipfile
+from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Set
+from typing import Any
 
 import pathspec
 import yaml
@@ -27,9 +30,14 @@ from packaging import version as pkg_version
 from packaging.specifiers import InvalidSpecifier, SpecifierSet
 
 from .._assets import _locate_core_pack, _repo_root
+from .._errors import RedactedError
 from .._init_options import is_ai_skills_enabled
 from .._invocation_style import is_dollar_skills_agent, is_slash_skills_agent
-from .._utils import dump_frontmatter, relative_extension_path_violation, version_satisfies
+from .._utils import (
+    dump_frontmatter,
+    relative_extension_path_violation,
+    version_satisfies,
+)
 from ..catalogs import CatalogEntry as BaseCatalogEntry
 from ..catalogs import CatalogStackBase
 from ..shared_infra import verify_archive_sha256
@@ -104,19 +112,16 @@ CORE_COMMAND_NAMES = _load_core_command_names()
 class ExtensionError(Exception):
     """Base exception for extension-related errors."""
 
-    pass
 
 
 class ValidationError(ExtensionError):
     """Raised when extension manifest validation fails."""
 
-    pass
 
 
 class CompatibilityError(ExtensionError):
     """Raised when extension is incompatible with current environment."""
 
-    pass
 
 
 def normalize_priority(value: Any, default: int = DEFAULT_HOOK_PRIORITY) -> int:
@@ -141,7 +146,7 @@ def normalize_priority(value: Any, default: int = DEFAULT_HOOK_PRIORITY) -> int:
     return priority if priority >= 1 else default
 
 
-def coerce_hook_entries(hook_config: Any) -> List[Any]:
+def coerce_hook_entries(hook_config: Any) -> list[Any]:
     """Return a hook event's config as a list of entries.
 
     A hook event may be declared as a single mapping or a list of mappings.
@@ -159,7 +164,7 @@ class ExtensionManifest:
     """Represents and validates an extension manifest (extension.yml)."""
 
     SCHEMA_VERSION = "1.0"
-    REQUIRED_FIELDS = ["schema_version", "extension", "requires", "provides"]
+    REQUIRED_FIELDS = ("schema_version", "extension", "requires", "provides")
 
     def __init__(self, manifest_path: Path):
         """Load and validate extension manifest.
@@ -171,7 +176,7 @@ class ExtensionManifest:
             ValidationError: If manifest is invalid
         """
         self.path = manifest_path
-        self.warnings: List[str] = []
+        self.warnings: list[str] = []
         self.data = self._load_yaml(manifest_path)
         self._validate()
 
@@ -230,19 +235,23 @@ class ExtensionManifest:
             raise ValidationError(f"Invalid version: {ext['version']}")
 
         # Validate optional category field (free-form string)
-        if "category" in ext:
-            if not isinstance(ext["category"], str) or not ext["category"].strip():
-                raise ValidationError(
-                    "Invalid extension.category: must be a non-empty string"
-                )
+        if (
+            "category" in ext
+            and (not isinstance(ext["category"], str) or not ext["category"].strip())
+        ):
+            raise ValidationError(
+                "Invalid extension.category: must be a non-empty string"
+            )
 
         # Validate optional effect field
-        if "effect" in ext:
-            if not isinstance(ext["effect"], str) or ext["effect"] not in VALID_EFFECTS:
-                raise ValidationError(
-                    f"Invalid extension.effect '{ext.get('effect')}': "
-                    f"must be one of {sorted(VALID_EFFECTS)}"
-                )
+        if (
+            "effect" in ext
+            and (not isinstance(ext["effect"], str) or ext["effect"] not in VALID_EFFECTS)
+        ):
+            raise ValidationError(
+                f"Invalid extension.effect '{ext.get('effect')}': "
+                f"must be one of {sorted(VALID_EFFECTS)}"
+            )
 
         # Validate requires section
         requires = self.data["requires"]
@@ -297,7 +306,7 @@ class ExtensionManifest:
                             )
 
         # Validate commands; track renames so hook references can be rewritten.
-        rename_map: Dict[str, str] = {}
+        rename_map: dict[str, str] = {}
         for cmd in commands:
             if not isinstance(cmd, dict):
                 raise ValidationError(
@@ -382,7 +391,7 @@ class ExtensionManifest:
                     )
 
     @staticmethod
-    def _try_correct_command_name(name: str, ext_id: str) -> Optional[str]:
+    def _try_correct_command_name(name: str, ext_id: str) -> str | None:
         """Try to auto-correct a non-conforming command name to the required pattern.
 
         Handles the two legacy formats used by community extensions:
@@ -396,11 +405,10 @@ class ExtensionManifest:
         Returns the corrected name, or None if no safe correction is possible.
         """
         parts = name.split(".")
-        if len(parts) == 2:
-            if parts[0] == "speckit" or parts[0] == ext_id:
-                candidate = f"speckit.{ext_id}.{parts[1]}"
-                if EXTENSION_COMMAND_NAME_PATTERN.match(candidate):
-                    return candidate
+        if len(parts) == 2 and (parts[0] == "speckit" or parts[0] == ext_id):
+            candidate = f"speckit.{ext_id}.{parts[1]}"
+            if EXTENSION_COMMAND_NAME_PATTERN.match(candidate):
+                return candidate
         return None
 
     @property
@@ -424,12 +432,12 @@ class ExtensionManifest:
         return self.data["extension"]["description"]
 
     @property
-    def category(self) -> Optional[str]:
+    def category(self) -> str | None:
         """Get extension category (free-form; common values: docs, code, process, integration, visibility)."""
         return self.data["extension"].get("category")
 
     @property
-    def effect(self) -> Optional[str]:
+    def effect(self) -> str | None:
         """Get extension effect (read-only, read-write)."""
         return self.data["extension"].get("effect")
 
@@ -439,12 +447,12 @@ class ExtensionManifest:
         return self.data["requires"]["speckit_version"]
 
     @property
-    def commands(self) -> List[Dict[str, Any]]:
+    def commands(self) -> list[dict[str, Any]]:
         """Get list of provided commands."""
         return self.data.get("provides", {}).get("commands", [])
 
     @property
-    def hooks(self) -> Dict[str, Any]:
+    def hooks(self) -> dict[str, Any]:
         """Get hook definitions."""
         return self.data.get("hooks", {})
 
@@ -504,7 +512,7 @@ class ExtensionRegistry:
         """
         self.data["extensions"][extension_id] = {
             **copy.deepcopy(metadata),
-            "installed_at": datetime.now(timezone.utc).isoformat(),
+            "installed_at": datetime.now(UTC).isoformat(),
         }
         self._save()
 
@@ -583,7 +591,7 @@ class ExtensionRegistry:
             del extensions[extension_id]
             self._save()
 
-    def get(self, extension_id: str) -> Optional[dict]:
+    def get(self, extension_id: str) -> dict | None:
         """Get extension metadata from registry.
 
         Returns a deep copy to prevent callers from accidentally mutating
@@ -604,7 +612,7 @@ class ExtensionRegistry:
             return None
         return copy.deepcopy(entry)
 
-    def list(self) -> Dict[str, dict]:
+    def list(self) -> dict[str, dict]:
         """Get all installed extensions with valid metadata.
 
         Returns a deep copy of extensions with dict metadata only.
@@ -651,7 +659,7 @@ class ExtensionRegistry:
             return False
         return extension_id in extensions
 
-    def list_by_priority(self, include_disabled: bool = False) -> List[tuple]:
+    def list_by_priority(self, include_disabled: bool = False) -> builtins.list[tuple]:
         """Get all installed extensions sorted by priority.
 
         Lower priority number = higher precedence (checked first).
@@ -700,7 +708,7 @@ class ExtensionManager:
         self.registry = ExtensionRegistry(self.extensions_dir)
 
     @staticmethod
-    def _collect_manifest_command_names(manifest: ExtensionManifest) -> Dict[str, str]:
+    def _collect_manifest_command_names(manifest: ExtensionManifest) -> dict[str, str]:
         """Collect command and alias names declared by a manifest.
 
         Performs install-time validation for extension-specific constraints:
@@ -724,7 +732,7 @@ class ExtensionManager:
                 f"Extension ID '{manifest.id}' conflicts with core command namespace '{manifest.id}'"
             )
 
-        declared_names: Dict[str, str] = {}
+        declared_names: dict[str, str] = {}
 
         for cmd in manifest.commands:
             primary_name = cmd["name"]
@@ -777,12 +785,13 @@ class ExtensionManager:
 
     def _get_installed_command_name_map(
         self,
-        exclude_extension_id: Optional[str] = None,
-    ) -> Dict[str, str]:
+        exclude_extension_id: str | None = None,
+    ) -> dict[str, str]:
         """Return registered command and alias names for installed extensions."""
-        installed_names: Dict[str, str] = {}
+        installed_names: dict[str, str] = {}
 
-        for ext_id in self.registry.keys():
+        installed_ids = self.registry.keys()
+        for ext_id in installed_ids:
             if ext_id == exclude_extension_id:
                 continue
 
@@ -826,7 +835,7 @@ class ExtensionManager:
     @staticmethod
     def _load_extensionignore(
         source_dir: Path,
-    ) -> Optional[Callable[[str, List[str]], Set[str]]]:
+    ) -> Callable[[str, list[str]], set[str]] | None:
         """Load .extensionignore and return an ignore function for shutil.copytree.
 
         The .extensionignore file uses .gitignore-compatible patterns (one per line).
@@ -873,10 +882,10 @@ class ExtensionManager:
                 f".extensionignore is not valid UTF-8: {ignore_file} "
                 f"({e.reason} at byte {e.start})"
             )
-        lines: List[str] = raw.splitlines()
+        lines: list[str] = raw.splitlines()
 
         # Normalise backslashes in patterns so Windows-authored files work
-        normalised: List[str] = []
+        normalised: list[str] = []
         for line in lines:
             stripped = line.strip()
             if stripped and not stripped.startswith("#"):
@@ -890,8 +899,8 @@ class ExtensionManager:
 
         spec = pathspec.GitIgnoreSpec.from_lines(normalised)
 
-        def _ignore(directory: str, entries: List[str]) -> Set[str]:
-            ignored: Set[str] = set()
+        def _ignore(directory: str, entries: list[str]) -> set[str]:
+            ignored: set[str] = set()
             rel_dir = Path(directory).relative_to(source_dir)
             for entry in entries:
                 rel_path = str(rel_dir / entry) if str(rel_dir) != "." else entry
@@ -910,7 +919,7 @@ class ExtensionManager:
 
         return _ignore
 
-    def _get_skills_dir(self) -> Optional[Path]:
+    def _get_skills_dir(self) -> Path | None:
         """Return the active skills directory for extension skill registration.
 
         Delegates to :func:`resolve_active_skills_dir` which reads
@@ -927,7 +936,7 @@ class ExtensionManager:
             resolve_active_skills_dir,
         )
 
-        def _ensure_usable(skills_dir: Path) -> Optional[Path]:
+        def _ensure_usable(skills_dir: Path) -> Path | None:
             try:
                 skills_dir.mkdir(parents=True, exist_ok=True)
                 if not skills_dir.is_dir():
@@ -980,7 +989,7 @@ class ExtensionManager:
         manifest: ExtensionManifest,
         extension_dir: Path,
         link_outputs: bool = False,
-    ) -> List[str]:
+    ) -> list[str]:
         """Generate SKILL.md files for extension commands as agent skills.
 
         For every command in the extension manifest, creates a SKILL.md
@@ -1005,7 +1014,7 @@ class ExtensionManager:
         from ..agents import CommandRegistrar
         from ..integrations import get_integration
 
-        written: List[str] = []
+        written: list[str] = []
         opts = load_init_options(self.project_root)
         if not isinstance(opts, dict):
             opts = {}
@@ -1038,8 +1047,7 @@ class ExtensionManager:
             # Derive skill name from command name using the same hyphenated
             # convention as hook rendering and preset skill registration.
             short_name_raw = cmd_name
-            if short_name_raw.startswith("speckit."):
-                short_name_raw = short_name_raw[len("speckit.") :]
+            short_name_raw = short_name_raw.removeprefix("speckit.")
             skill_name = f"speckit-{short_name_raw.replace('.', '-')}"
 
             # Check if skill already exists before creating the directory
@@ -1099,8 +1107,7 @@ class ExtensionManager:
 
             # Derive a human-friendly title from the command name
             short_name = cmd_name
-            if short_name.startswith("speckit."):
-                short_name = short_name[len("speckit.") :]
+            short_name = short_name.removeprefix("speckit.")
             title_name = short_name.replace(".", " ").replace("-", " ").title()
 
             skill_content = (
@@ -1144,9 +1151,9 @@ class ExtensionManager:
 
     def _unregister_extension_skills(
         self,
-        skill_names: List[str],
+        skill_names: list[str],
         extension_id: str,
-        skills_dir: Optional[Path] = None,
+        skills_dir: Path | None = None,
     ) -> None:
         """Remove SKILL.md directories for extension skills.
 
@@ -1216,7 +1223,8 @@ class ExtensionManager:
                             )
                     if source != f"extension:{extension_id}":
                         continue
-                except (OSError, UnicodeDecodeError, Exception):
+                except Exception as exc:
+                    logging.getLogger(__name__).debug("Skipping skill with unverifiable ownership", exc_info=RedactedError(exc))
                     continue
                 shutil.rmtree(skill_subdir)
         else:
@@ -1273,7 +1281,8 @@ class ExtensionManager:
                         # Only remove skills explicitly created by this extension
                         if source != f"extension:{extension_id}":
                             continue
-                    except (OSError, UnicodeDecodeError, Exception):
+                    except Exception as exc:
+                        logging.getLogger(__name__).debug("Skipping skill with unverifiable ownership", exc_info=RedactedError(exc))
                         # If we can't verify, skip to avoid accidental deletion
                         continue
                     shutil.rmtree(skill_subdir)
@@ -1350,13 +1359,12 @@ class ExtensionManager:
         self.check_compatibility(manifest, speckit_version)
 
         # Check if already installed
-        if self.registry.is_installed(manifest.id):
-            if not force:
-                raise ExtensionError(
-                    f"Extension '{manifest.id}' is already installed. "
-                    f"Use 'specify extension remove {manifest.id}' first, "
-                    f"or retry with --force to overwrite."
-                )
+        if self.registry.is_installed(manifest.id) and not force:
+            raise ExtensionError(
+                f"Extension '{manifest.id}' is already installed. "
+                f"Use 'specify extension remove {manifest.id}' first, "
+                f"or retry with --force to overwrite."
+            )
 
         # Reject manifests that would shadow core commands or installed extensions.
         self._validate_install_conflicts(manifest)
@@ -1609,7 +1617,7 @@ class ExtensionManager:
         return True
 
     @staticmethod
-    def _valid_name_list(value: Any) -> List[str]:
+    def _valid_name_list(value: Any) -> list[str]:
         """Return string entries from a registry list, ignoring corrupt values."""
         if not isinstance(value, list):
             return []
@@ -1641,7 +1649,7 @@ class ExtensionManager:
         agent_skills_dir = resolve_skills_dir(self.project_root, agent_name)
 
         for ext_id, metadata in self.registry.list().items():
-            updates: Dict[str, Any] = {}
+            updates: dict[str, Any] = {}
 
             registered_commands = metadata.get("registered_commands", {})
             if (
@@ -1739,7 +1747,7 @@ class ExtensionManager:
             # register (e.g. an OSError writing a command file) must not abort
             # registration of the remaining enabled extensions for this agent.
             try:
-                updates: Dict[str, Any] = {}
+                updates: dict[str, Any] = {}
 
                 if agent_config and not skills_mode_active:
                     registered = registrar.register_commands_for_agent(
@@ -1776,6 +1784,9 @@ class ExtensionManager:
                             manifest, ext_dir
                         )
                     except Exception as skills_err:
+                        logging.getLogger(__name__).debug(
+                            "Extension skill registration failed", exc_info=RedactedError(skills_err)
+                        )
                         # Skills are a companion artifact.  If command registration
                         # already succeeded, still persist it so later cleanup can
                         # find those command files.
@@ -1804,6 +1815,9 @@ class ExtensionManager:
                 if updates:
                     self.registry.update(ext_id, updates)
             except Exception as ext_err:
+                logging.getLogger(__name__).debug(
+                    "Extension registration failed", exc_info=RedactedError(ext_err)
+                )
                 # Best-effort per extension: warn and move on so a single bad
                 # extension cannot silently drop the others. See #2950.
                 from .. import _print_cli_warning
@@ -1817,7 +1831,7 @@ class ExtensionManager:
                 )
                 continue
 
-    def list_installed(self) -> List[Dict[str, Any]]:
+    def list_installed(self) -> list[dict[str, Any]]:
         """List all installed extensions with metadata.
 
         Returns:
@@ -1865,7 +1879,7 @@ class ExtensionManager:
 
         return result
 
-    def get_extension(self, extension_id: str) -> Optional[ExtensionManifest]:
+    def get_extension(self, extension_id: str) -> ExtensionManifest | None:
         """Get manifest for an installed extension.
 
         Args:
@@ -1945,7 +1959,7 @@ class CommandRegistrar:
         extension_dir: Path,
         project_root: Path,
         link_outputs: bool = False,
-    ) -> List[str]:
+    ) -> list[str]:
         """Register extension commands for a specific agent."""
         if agent_name not in self.AGENT_CONFIGS:
             raise ExtensionError(f"Unsupported agent: {agent_name}")
@@ -1967,7 +1981,7 @@ class CommandRegistrar:
         project_root: Path,
         link_outputs: bool = False,
         create_missing_active_skills_dir: bool = False,
-    ) -> Dict[str, List[str]]:
+    ) -> dict[str, list[str]]:
         """Register extension commands for all detected agents."""
         context_note = f"\n<!-- Extension: {manifest.id} -->\n<!-- Config: .specify/extensions/{manifest.id}/ -->\n"
         return self._registrar.register_commands_for_all_agents(
@@ -1981,7 +1995,7 @@ class CommandRegistrar:
         )
 
     def unregister_commands(
-        self, registered_commands: Dict[str, List[str]], project_root: Path
+        self, registered_commands: dict[str, list[str]], project_root: Path
     ) -> None:
         """Remove previously registered command files from agent directories."""
         self._registrar.unregister_commands(registered_commands, project_root)
@@ -1992,7 +2006,7 @@ class CommandRegistrar:
         extension_dir: Path,
         project_root: Path,
         link_outputs: bool = False,
-    ) -> List[str]:
+    ) -> list[str]:
         """Register extension commands for Claude Code agent."""
         return self.register_commands_for_agent(
             "claude", manifest, extension_dir, project_root, link_outputs=link_outputs
@@ -2037,7 +2051,7 @@ class ExtensionCatalog(CatalogStackBase):
         self,
         url: str,
         timeout: int = 10,
-        extra_headers: Optional[Dict[str, str]] = None,
+        extra_headers: dict[str, str] | None = None,
     ):
         """Open a URL with provider-based auth, trying each configured provider.
 
@@ -2051,7 +2065,7 @@ class ExtensionCatalog(CatalogStackBase):
         self,
         download_url: str,
         timeout: int = 60,
-    ) -> Optional[str]:
+    ) -> str | None:
         """Resolve a GitHub release asset URL to its API asset URL.
 
         Delegates to the shared helper in :mod:`specify_cli._github_http`,
@@ -2105,7 +2119,7 @@ class ExtensionCatalog(CatalogStackBase):
                 f"Invalid catalog format from {url}: 'extensions' must be a JSON object"
             )
 
-    def get_active_catalogs(self) -> List[CatalogEntry]:
+    def get_active_catalogs(self) -> list[CatalogEntry]:
         """Get the ordered list of active catalogs.
 
         Resolution order:
@@ -2126,14 +2140,16 @@ class ExtensionCatalog(CatalogStackBase):
         if env_value := os.environ.get("SPECKIT_CATALOG_URL"):
             catalog_url = env_value.strip()
             self._validate_catalog_url(catalog_url)
-            if catalog_url != self.DEFAULT_CATALOG_URL:
-                if not getattr(self, "_non_default_catalog_warning_shown", False):
-                    print(
-                        "Warning: Using non-default extension catalog. "
-                        "Only use catalogs from sources you trust.",
-                        file=sys.stderr,
-                    )
-                    self._non_default_catalog_warning_shown = True
+            if (
+                catalog_url != self.DEFAULT_CATALOG_URL
+                and not getattr(self, "_non_default_catalog_warning_shown", False)
+            ):
+                print(
+                    "Warning: Using non-default extension catalog. "
+                    "Only use catalogs from sources you trust.",
+                    file=sys.stderr,
+                )
+                self._non_default_catalog_warning_shown = True
             return [
                 self._entry(
                     url=catalog_url,
@@ -2191,7 +2207,7 @@ class ExtensionCatalog(CatalogStackBase):
 
     def _fetch_single_catalog(
         self, entry: CatalogEntry, force_refresh: bool = False
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Fetch a single catalog with per-URL caching.
 
         For the DEFAULT_CATALOG_URL, uses legacy cache files (self.cache_file /
@@ -2225,8 +2241,8 @@ class ExtensionCatalog(CatalogStackBase):
                     metadata = json.loads(cache_meta_file.read_text(encoding="utf-8"))
                     cached_at = datetime.fromisoformat(metadata.get("cached_at", ""))
                     if cached_at.tzinfo is None:
-                        cached_at = cached_at.replace(tzinfo=timezone.utc)
-                    age = (datetime.now(timezone.utc) - cached_at).total_seconds()
+                        cached_at = cached_at.replace(tzinfo=UTC)
+                    age = (datetime.now(UTC) - cached_at).total_seconds()
                     is_valid = age < self.CACHE_DURATION
                 except (
                     json.JSONDecodeError,
@@ -2292,7 +2308,7 @@ class ExtensionCatalog(CatalogStackBase):
                 cache_meta_file.write_text(
                     json.dumps(
                         {
-                            "cached_at": datetime.now(timezone.utc).isoformat(),
+                            "cached_at": datetime.now(UTC).isoformat(),
                             "catalog_url": entry.url,
                         },
                         indent=2,
@@ -2311,7 +2327,7 @@ class ExtensionCatalog(CatalogStackBase):
 
     def _get_merged_extensions(
         self, force_refresh: bool = False
-    ) -> List[Dict[str, Any]]:
+    ) -> list[dict[str, Any]]:
         """Fetch and merge extensions from all active catalogs.
 
         Higher-priority (lower priority number) catalogs win on conflicts
@@ -2334,7 +2350,7 @@ class ExtensionCatalog(CatalogStackBase):
         import sys
 
         active_catalogs = self.get_active_catalogs()
-        merged: Dict[str, Dict[str, Any]] = {}
+        merged: dict[str, dict[str, Any]] = {}
         any_success = False
 
         for catalog_entry in active_catalogs:
@@ -2391,8 +2407,8 @@ class ExtensionCatalog(CatalogStackBase):
             metadata = json.loads(self.cache_metadata_file.read_text(encoding="utf-8"))
             cached_at = datetime.fromisoformat(metadata.get("cached_at", ""))
             if cached_at.tzinfo is None:
-                cached_at = cached_at.replace(tzinfo=timezone.utc)
-            age_seconds = (datetime.now(timezone.utc) - cached_at).total_seconds()
+                cached_at = cached_at.replace(tzinfo=UTC)
+            age_seconds = (datetime.now(UTC) - cached_at).total_seconds()
             return age_seconds < self.CACHE_DURATION
         except (
             json.JSONDecodeError,
@@ -2410,7 +2426,7 @@ class ExtensionCatalog(CatalogStackBase):
             # caller falls through to a network refetch.
             return False
 
-    def fetch_catalog(self, force_refresh: bool = False) -> Dict[str, Any]:
+    def fetch_catalog(self, force_refresh: bool = False) -> dict[str, Any]:
         """Fetch extension catalog from URL or cache.
 
         Args:
@@ -2470,7 +2486,7 @@ class ExtensionCatalog(CatalogStackBase):
 
                 # Save cache metadata
                 metadata = {
-                    "cached_at": datetime.now(timezone.utc).isoformat(),
+                    "cached_at": datetime.now(UTC).isoformat(),
                     "catalog_url": catalog_url,
                 }
                 self.cache_metadata_file.write_text(
@@ -2488,11 +2504,11 @@ class ExtensionCatalog(CatalogStackBase):
 
     def search(
         self,
-        query: Optional[str] = None,
-        tag: Optional[str] = None,
-        author: Optional[str] = None,
+        query: str | None = None,
+        tag: str | None = None,
+        author: str | None = None,
         verified_only: bool = False,
-    ) -> List[Dict[str, Any]]:
+    ) -> list[dict[str, Any]]:
         """Search catalog for extensions across all active catalogs.
 
         Args:
@@ -2541,7 +2557,7 @@ class ExtensionCatalog(CatalogStackBase):
 
         return results
 
-    def get_extension_info(self, extension_id: str) -> Optional[Dict[str, Any]]:
+    def get_extension_info(self, extension_id: str) -> dict[str, Any] | None:
         """Get detailed information about a specific extension.
 
         Searches all active catalogs in priority order.
@@ -2560,7 +2576,7 @@ class ExtensionCatalog(CatalogStackBase):
         return None
 
     def download_extension(
-        self, extension_id: str, target_dir: Optional[Path] = None
+        self, extension_id: str, target_dir: Path | None = None
     ) -> Path:
         """Download extension ZIP from catalog.
 
@@ -2636,7 +2652,7 @@ class ExtensionCatalog(CatalogStackBase):
             raise ExtensionError(
                 f"Failed to download extension from {download_url}: {e}"
             )
-        except IOError as e:
+        except OSError as e:
             raise ExtensionError(f"Failed to save extension ZIP: {e}")
 
     def clear_cache(self):
@@ -2675,7 +2691,7 @@ class ConfigManager:
         self.extension_id = extension_id
         self.extension_dir = project_root / ".specify" / "extensions" / extension_id
 
-    def _load_yaml_config(self, file_path: Path) -> Dict[str, Any]:
+    def _load_yaml_config(self, file_path: Path) -> dict[str, Any]:
         """Load configuration from YAML file.
 
         Args:
@@ -2692,7 +2708,7 @@ class ConfigManager:
         except (yaml.YAMLError, OSError, UnicodeError):
             return {}
 
-    def _get_extension_defaults(self) -> Dict[str, Any]:
+    def _get_extension_defaults(self) -> dict[str, Any]:
         """Get default configuration from extension manifest.
 
         Returns:
@@ -2705,7 +2721,7 @@ class ConfigManager:
         manifest_data = self._load_yaml_config(manifest_path)
         return manifest_data.get("config", {}).get("defaults", {})
 
-    def _get_project_config(self) -> Dict[str, Any]:
+    def _get_project_config(self) -> dict[str, Any]:
         """Get project-level configuration.
 
         Returns:
@@ -2714,7 +2730,7 @@ class ConfigManager:
         config_file = self.extension_dir / f"{self.extension_id}-config.yml"
         return self._load_yaml_config(config_file)
 
-    def _get_local_config(self) -> Dict[str, Any]:
+    def _get_local_config(self) -> dict[str, Any]:
         """Get local configuration (gitignored, machine-specific).
 
         Returns:
@@ -2723,7 +2739,7 @@ class ConfigManager:
         config_file = self.extension_dir / "local-config.yml"
         return self._load_yaml_config(config_file)
 
-    def _get_env_config(self) -> Dict[str, Any]:
+    def _get_env_config(self) -> dict[str, Any]:
         """Get configuration from environment variables.
 
         Environment variables follow the pattern:
@@ -2762,8 +2778,8 @@ class ConfigManager:
         return env_config
 
     def _merge_configs(
-        self, base: Dict[str, Any], override: Dict[str, Any]
-    ) -> Dict[str, Any]:
+        self, base: dict[str, Any], override: dict[str, Any]
+    ) -> dict[str, Any]:
         """Recursively merge two configuration dictionaries.
 
         Args:
@@ -2789,7 +2805,7 @@ class ConfigManager:
 
         return result
 
-    def get_config(self) -> Dict[str, Any]:
+    def get_config(self) -> dict[str, Any]:
         """Get final merged configuration for the extension.
 
         Merges configuration layers in order:
@@ -2871,9 +2887,9 @@ class HookExecutor:
         self.project_root = project_root
         self.extensions_dir = project_root / ".specify" / "extensions"
         self.config_file = project_root / ".specify" / "extensions.yml"
-        self._init_options_cache: Optional[Dict[str, Any]] = None
+        self._init_options_cache: dict[str, Any] | None = None
 
-    def _load_init_options(self) -> Dict[str, Any]:
+    def _load_init_options(self) -> dict[str, Any]:
         """Load persisted init options used to determine invocation style.
 
         Uses the shared helper from specify_cli and caches values per executor
@@ -2930,7 +2946,7 @@ class HookExecutor:
 
         return f"/{command_id}"
 
-    def get_project_config(self) -> Dict[str, Any]:
+    def get_project_config(self) -> dict[str, Any]:
         """Load project-level extension configuration.
 
         Returns:
@@ -2979,7 +2995,7 @@ class HookExecutor:
                 "hooks": {},
             }
 
-    def save_project_config(self, config: Dict[str, Any]):
+    def save_project_config(self, config: dict[str, Any]):
         """Save project-level extension configuration.
 
         Args:
@@ -3145,15 +3161,14 @@ class HookExecutor:
 
             # Key by command to dedup within the manifest. Deleting before
             # re-insert moves a duplicate to the end so "last wins" also breaks ties.
-            new_entries: Dict[str, Dict[str, Any]] = {}
+            new_entries: dict[str, dict[str, Any]] = {}
             for entry in coerce_hook_entries(hook_config):
                 if not isinstance(entry, dict):
                     continue
                 command = entry.get("command")
                 if not command:
                     continue
-                if command in new_entries:
-                    del new_entries[command]
+                new_entries.pop(command, None)
                 new_entries[command] = {
                     "extension": manifest.id,
                     "command": command,
@@ -3228,7 +3243,7 @@ class HookExecutor:
 
         self.save_project_config(config)
 
-    def get_hooks_for_event(self, event_name: str) -> List[Dict[str, Any]]:
+    def get_hooks_for_event(self, event_name: str) -> list[dict[str, Any]]:
         """Get all enabled hooks for a specific event, sorted by priority ascending.
 
         Lower ``priority`` runs first. Ties keep insertion order via a stable
@@ -3250,7 +3265,7 @@ class HookExecutor:
             key=lambda h: normalize_priority(h.get("priority"), DEFAULT_HOOK_PRIORITY),
         )
 
-    def should_execute_hook(self, hook: Dict[str, Any]) -> bool:
+    def should_execute_hook(self, hook: dict[str, Any]) -> bool:
         """Determine if a hook should be executed based on its condition.
 
         Args:
@@ -3267,11 +3282,12 @@ class HookExecutor:
         # Parse and evaluate condition
         try:
             return self._evaluate_condition(condition, hook.get("extension"))
-        except Exception:
+        except Exception as exc:
+            logging.getLogger(__name__).debug("Hook condition evaluation failed", exc_info=RedactedError(exc))
             # If condition evaluation fails, default to not executing
             return False
 
-    def _evaluate_condition(self, condition: str, extension_id: Optional[str]) -> bool:
+    def _evaluate_condition(self, condition: str, extension_id: str | None) -> bool:
         """Evaluate a hook condition expression.
 
         Supported condition patterns:
@@ -3356,7 +3372,7 @@ class HookExecutor:
         # Unknown condition format, default to False for safety
         return False
 
-    def format_hook_message(self, event_name: str, hooks: List[Dict[str, Any]]) -> str:
+    def format_hook_message(self, event_name: str, hooks: list[dict[str, Any]]) -> str:
         """Format hook execution message for display in command output.
 
         Args:
@@ -3405,7 +3421,7 @@ class HookExecutor:
 
         return "\n".join(lines)
 
-    def check_hooks_for_event(self, event_name: str) -> Dict[str, Any]:
+    def check_hooks_for_event(self, event_name: str) -> dict[str, Any]:
         """Check for hooks registered for a specific event.
 
         This method is designed to be called by AI agents after core commands complete.
@@ -3443,7 +3459,7 @@ class HookExecutor:
             "message": self.format_hook_message(event_name, executable_hooks),
         }
 
-    def execute_hook(self, hook: Dict[str, Any]) -> Dict[str, Any]:
+    def execute_hook(self, hook: dict[str, Any]) -> dict[str, Any]:
         """Execute a single hook command.
 
         Note: This returns information about how to execute the hook.

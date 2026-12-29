@@ -21,7 +21,7 @@ import sys
 from abc import ABC
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import yaml
 
@@ -101,10 +101,10 @@ class IntegrationBase(ABC):
     key: str = ""
     """Unique integration key — should match the actual CLI tool name."""
 
-    config: dict[str, Any] | None = None
+    config: ClassVar[dict[str, Any] | None] = None
     """Metadata dict matching the ``AGENT_CONFIG`` shape."""
 
-    registrar_config: dict[str, Any] | None = None
+    registrar_config: ClassVar[dict[str, Any] | None] = None
     """Registration dict matching ``CommandRegistrar.AGENT_CONFIGS`` shape."""
 
     # -- Optional ---------------------------------------------------------
@@ -231,8 +231,7 @@ class IntegrationBase(ABC):
         ``"speckit.git.commit"``, or a bare stem like ``"specify"``.
         """
         stem = command_name
-        if stem.startswith("speckit."):
-            stem = stem[len("speckit."):]
+        stem = stem.removeprefix("speckit.")
 
         invocation = f"/speckit.{stem}"
         if args:
@@ -301,6 +300,7 @@ class IntegrationBase(ABC):
             try:
                 result = subprocess.run(  # nosec B603
                     exec_args,
+                    check=False,
                     text=True,
                     cwd=cwd,
                 )
@@ -318,6 +318,7 @@ class IntegrationBase(ABC):
 
         result = subprocess.run(  # nosec B603
             exec_args,
+            check=False,
             capture_output=True,
             text=True,
             cwd=cwd,
@@ -1134,8 +1135,7 @@ class YamlIntegration(IntegrationBase):
         and ``_`` with spaces before title-casing.
         """
         text = identifier
-        if text.startswith("speckit."):
-            text = text[len("speckit.") :]
+        text = text.removeprefix("speckit.")
         return text.replace(".", " ").replace("-", " ").replace("_", " ").title()
 
 
@@ -1318,8 +1318,7 @@ class SkillsIntegration(IntegrationBase):
     def build_command_invocation(self, command_name: str, args: str = "") -> str:
         """Skills use ``/speckit-<stem>`` (hyphenated directory name)."""
         stem = command_name
-        if stem.startswith("speckit."):
-            stem = stem[len("speckit."):]
+        stem = stem.removeprefix("speckit.")
 
         invocation = "/speckit-" + stem.replace(".", "-")
         if args:

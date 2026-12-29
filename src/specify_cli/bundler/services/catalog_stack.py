@@ -6,9 +6,9 @@ recording whether installation is permitted by that source's policy.
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
 
 from .. import BundlerError
 from ..models.catalog import (
@@ -49,7 +49,7 @@ class CatalogStack:
         project_root: Path,
         fetcher: CatalogFetcher,
         user_config_dir: Path | None = None,
-    ) -> "CatalogStack":
+    ) -> CatalogStack:
         sources = load_source_stack(project_root, user_config_dir)
         return cls(sources, fetcher)
 
@@ -63,7 +63,7 @@ class CatalogStack:
                 raw = self._fetcher(source)
             except BundlerError:
                 raise
-            except Exception as exc:  # noqa: BLE001 - surface as chained BundlerError
+            except Exception as exc:
                 raise BundlerError(
                     f"Failed to load catalog '{source.id}' ({source.url}): {exc}"
                 ) from exc

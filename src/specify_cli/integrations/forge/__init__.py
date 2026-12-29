@@ -10,7 +10,7 @@ Forge has several unique behaviors compared to standard markdown agents:
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 from ..base import MarkdownIntegration
 from ..manifest import IntegrationManifest
@@ -52,8 +52,7 @@ def format_forge_command_name(cmd_name: str) -> str:
     
     # Strip 'speckit.' prefix if present
     short_name = cmd_name
-    if short_name.startswith("speckit."):
-        short_name = short_name[len("speckit."):]
+    short_name = short_name.removeprefix("speckit.")
     
     # Replace all dots with hyphens
     short_name = short_name.replace(".", "-")
@@ -72,14 +71,14 @@ class ForgeIntegration(MarkdownIntegration):
     """
 
     key = "forge"
-    config = {
+    config: ClassVar[dict[str, Any]] = {
         "name": "Forge",
         "folder": ".forge/",
         "commands_subdir": "commands",
         "install_url": "https://forgecode.dev/docs/",
         "requires_cli": True,
     }
-    registrar_config = {
+    registrar_config: ClassVar[dict[str, Any]] = {
         "dir": ".forge/commands",
         "format": "markdown",
         "args": "{{parameters}}",

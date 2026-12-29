@@ -6,6 +6,9 @@ since v0.5.1; ``--skills`` defaults to ``True``.
 """
 
 from __future__ import annotations
+
+from typing import Any, ClassVar
+
 from ..base import IntegrationOption, SkillsIntegration
 
 
@@ -13,14 +16,14 @@ class TraeIntegration(SkillsIntegration):
     """Integration for Trae IDE."""
 
     key = "trae"
-    config = {
+    config: ClassVar[dict[str, Any]] = {
         "name": "Trae",
         "folder": ".trae/",
         "commands_subdir": "skills",
         "install_url": None,
         "requires_cli": False,
     }
-    registrar_config = {
+    registrar_config: ClassVar[dict[str, Any]] = {
         "dir": ".trae/skills",
         "format": "markdown",
         "args": "$ARGUMENTS",

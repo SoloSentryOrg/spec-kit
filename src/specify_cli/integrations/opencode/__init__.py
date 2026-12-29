@@ -1,18 +1,20 @@
 """opencode integration."""
 
+from typing import Any, ClassVar
+
 from ..base import MarkdownIntegration
 
 
 class OpencodeIntegration(MarkdownIntegration):
     key = "opencode"
-    config = {
+    config: ClassVar[dict[str, Any]] = {
         "name": "opencode",
         "folder": ".opencode/",
         "commands_subdir": "commands",
         "install_url": "https://opencode.ai",
         "requires_cli": True,
     }
-    registrar_config = {
+    registrar_config: ClassVar[dict[str, Any]] = {
         "dir": ".opencode/commands",
         "legacy_dir": ".opencode/command",
         "format": "markdown",

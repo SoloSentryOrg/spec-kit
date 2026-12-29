@@ -12,12 +12,14 @@ is what indicates dispatch support, mirroring ``CopilotIntegration``.
 
 from __future__ import annotations
 
+from typing import Any, ClassVar
+
 from ..base import IntegrationOption, SkillsIntegration
 
 
 class CursorAgentIntegration(SkillsIntegration):
     key = "cursor-agent"
-    config = {
+    config: ClassVar[dict[str, Any]] = {
         "name": "Cursor",
         "folder": ".cursor/",
         "commands_subdir": "skills",
@@ -29,7 +31,7 @@ class CursorAgentIntegration(SkillsIntegration):
         # ``shutil.which`` rather than as a hard ``specify init`` precheck.
         "requires_cli": False,
     }
-    registrar_config = {
+    registrar_config: ClassVar[dict[str, Any]] = {
         "dir": ".cursor/skills",
         "format": "markdown",
         "args": "$ARGUMENTS",

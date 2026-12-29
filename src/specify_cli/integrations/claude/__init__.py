@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, ClassVar
 
-from ..base import SkillsIntegration
 from ..._utils import dump_frontmatter
+from ..base import SkillsIntegration
 
 # Mapping of command template stem → argument-hint text shown inline
 # when a user invokes the slash command in Claude Code.
@@ -39,14 +39,14 @@ class ClaudeIntegration(SkillsIntegration):
     """Integration for Claude Code skills."""
 
     key = "claude"
-    config = {
+    config: ClassVar[dict[str, Any]] = {
         "name": "Claude Code",
         "folder": ".claude/",
         "commands_subdir": "skills",
         "install_url": "https://docs.anthropic.com/en/docs/claude-code/setup",
         "requires_cli": True,
     }
-    registrar_config = {
+    registrar_config: ClassVar[dict[str, Any]] = {
         "dir": ".claude/skills",
         "format": "markdown",
         "args": "$ARGUMENTS",

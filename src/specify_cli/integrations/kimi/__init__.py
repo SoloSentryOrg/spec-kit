@@ -11,10 +11,12 @@ this layout and handles two distinct changes: the directory move from
 
 from __future__ import annotations
 
+import logging
 import shutil
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
+from ..._errors import RedactedError
 from ..base import IntegrationOption, SkillsIntegration
 from ..manifest import IntegrationManifest
 
@@ -23,14 +25,14 @@ class KimiIntegration(SkillsIntegration):
     """Integration for Kimi Code CLI (Moonshot AI)."""
 
     key = "kimi"
-    config = {
+    config: ClassVar[dict[str, Any]] = {
         "name": "Kimi Code",
         "folder": ".kimi-code/",
         "commands_subdir": "skills",
         "install_url": "https://code.kimi.com/",
         "requires_cli": True,
     }
-    registrar_config = {
+    registrar_config: ClassVar[dict[str, Any]] = {
         "dir": ".kimi-code/skills",
         "format": "markdown",
         "args": "$ARGUMENTS",
@@ -49,8 +51,7 @@ class KimiIntegration(SkillsIntegration):
         time and in rendered hook invocations.
         """
         stem = command_name
-        if stem.startswith("speckit."):
-            stem = stem[len("speckit.") :]
+        stem = stem.removeprefix("speckit.")
 
         invocation = "/skill:speckit-" + stem.replace(".", "-")
         if args:
@@ -332,7 +333,8 @@ def _is_speckit_generated_skill(skill_dir: Path) -> bool:
         import yaml
 
         frontmatter = yaml.safe_load(parts[1])
-    except Exception:
+    except Exception as exc:
+        logging.getLogger(__name__).debug("Skill metadata read failed", exc_info=RedactedError(exc))
         return False
 
     if not isinstance(frontmatter, dict):

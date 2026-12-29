@@ -7,6 +7,8 @@ defaults to ``True``.
 
 from __future__ import annotations
 
+from typing import Any, ClassVar
+
 from ..base import IntegrationOption, SkillsIntegration
 
 
@@ -14,14 +16,14 @@ class LingmaIntegration(SkillsIntegration):
     """Integration for Lingma IDE."""
 
     key = "lingma"
-    config = {
+    config: ClassVar[dict[str, Any]] = {
         "name": "Lingma",
         "folder": ".lingma/",
         "commands_subdir": "skills",
         "install_url": None,
         "requires_cli": False,
     }
-    registrar_config = {
+    registrar_config: ClassVar[dict[str, Any]] = {
         "dir": ".lingma/skills",
         "format": "markdown",
         "args": "$ARGUMENTS",
