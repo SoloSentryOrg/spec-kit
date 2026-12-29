@@ -11,10 +11,12 @@ this layout and handles two distinct changes: the directory move from
 
 from __future__ import annotations
 
+import logging
 import shutil
 from pathlib import Path
 from typing import Any, ClassVar
 
+from ..._errors import RedactedError
 from ..base import IntegrationOption, SkillsIntegration
 from ..manifest import IntegrationManifest
 
@@ -327,11 +329,12 @@ def _is_speckit_generated_skill(skill_dir: Path) -> bool:
     if len(parts) < 3:
         return False
 
-    import yaml
-
     try:
+        import yaml
+
         frontmatter = yaml.safe_load(parts[1])
-    except (yaml.YAMLError, ValueError, RecursionError):
+    except Exception as exc:
+        logging.getLogger(__name__).debug("Skill metadata read failed", exc_info=RedactedError(exc))
         return False
 
     if not isinstance(frontmatter, dict):

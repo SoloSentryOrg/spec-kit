@@ -1223,8 +1223,8 @@ class ExtensionManager:
                             )
                     if source != f"extension:{extension_id}":
                         continue
-                except (OSError, ValueError, AttributeError, yaml.YAMLError, RecursionError):
-                    logging.getLogger(__name__).debug("Skipping skill with unverifiable ownership")
+                except Exception as exc:
+                    logging.getLogger(__name__).debug("Skipping skill with unverifiable ownership", exc_info=RedactedError(exc))
                     continue
                 shutil.rmtree(skill_subdir)
         else:
@@ -1281,8 +1281,8 @@ class ExtensionManager:
                         # Only remove skills explicitly created by this extension
                         if source != f"extension:{extension_id}":
                             continue
-                    except (OSError, ValueError, AttributeError, yaml.YAMLError, RecursionError):
-                        logging.getLogger(__name__).debug("Skipping skill with unverifiable ownership")
+                    except Exception as exc:
+                        logging.getLogger(__name__).debug("Skipping skill with unverifiable ownership", exc_info=RedactedError(exc))
                         # If we can't verify, skip to avoid accidental deletion
                         continue
                     shutil.rmtree(skill_subdir)
@@ -3282,7 +3282,8 @@ class HookExecutor:
         # Parse and evaluate condition
         try:
             return self._evaluate_condition(condition, hook.get("extension"))
-        except (OSError, ValueError, TypeError, AttributeError, LookupError, ExtensionError, yaml.YAMLError):
+        except Exception as exc:
+            logging.getLogger(__name__).debug("Hook condition evaluation failed", exc_info=RedactedError(exc))
             # If condition evaluation fails, default to not executing
             return False
 

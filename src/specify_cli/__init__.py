@@ -26,6 +26,7 @@ Or install globally:
 """
 
 import json
+import logging
 import os
 import sys
 from pathlib import Path
@@ -57,6 +58,7 @@ from ._console import (
 )
 from ._console import get_key as get_key
 from ._console import select_with_arrows as select_with_arrows
+from ._errors import RedactedError
 from ._init_options import INIT_OPTIONS_FILE as INIT_OPTIONS_FILE
 from ._init_options import is_ai_skills_enabled as _is_ai_skills_enabled
 from ._init_options import load_init_options as load_init_options
@@ -233,8 +235,10 @@ def ensure_executable_scripts(project_path: Path, tracker: StepTracker | None = 
                     new_mode |= 0o100
                 os.chmod(script, new_mode)
                 updated += 1
-            except OSError as e:
-                failures.append(f"{_display_project_path(project_path, script)}: {e}")
+            except Exception as e:
+                logging.getLogger(__name__).debug("Could not update script permissions", exc_info=RedactedError(e))
+                detail = e if isinstance(e, OSError) else RedactedError(e)
+                failures.append(f"{_display_project_path(project_path, script)}: {detail}")
     if tracker:
         detail = f"{updated} updated" + (f", {len(failures)} failed" if failures else "")
         tracker.add("chmod", "Set script permissions recursively")

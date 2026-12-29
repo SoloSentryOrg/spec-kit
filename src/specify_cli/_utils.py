@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import shutil
 import stat
@@ -14,6 +15,7 @@ import json5
 import yaml
 
 from ._console import console
+from ._errors import RedactedError
 
 CLAUDE_LOCAL_PATH = Path.home() / ".claude" / "local" / "claude"
 CLAUDE_NPM_LOCAL_PATH = Path.home() / ".claude" / "local" / "node_modules" / ".bin" / "claude"
@@ -210,8 +212,10 @@ def handle_vscode_settings(sub_item, dest_file, rel_path, verbose=False, tracker
             shutil.copy2(sub_item, dest_file)
             log("Copied (no existing settings.json):", "blue")
 
-    except (OSError, ValueError, TypeError, RecursionError) as e:
-        log(f"Warning: Could not merge settings: {e}", "yellow")
+    except Exception as e:
+        logging.getLogger(__name__).debug("Settings merge failed", exc_info=RedactedError(e))
+        detail = e if isinstance(e, (OSError, ValueError, TypeError, RecursionError)) else RedactedError(e)
+        log(f"Warning: Could not merge settings: {detail}", "yellow")
         if not dest_file.exists():
             shutil.copy2(sub_item, dest_file)
 
@@ -246,9 +250,11 @@ def merge_json_files(existing_path: Path, new_content: Any, verbose: bool = Fals
         except FileNotFoundError:
             # Handle race condition where file is deleted after exists() check
             exists = False
-        except (OSError, ValueError, TypeError, RecursionError) as e:
+        except Exception as e:
+            logging.getLogger(__name__).debug("Settings parsing failed", exc_info=RedactedError(e))
+            detail = e if isinstance(e, (OSError, ValueError, TypeError, RecursionError)) else RedactedError(e)
             if verbose:
-                console.print(f"[yellow]Warning: Could not read or parse existing JSON in {existing_path.name} ({e}).[/yellow]")
+                console.print(f"[yellow]Warning: Could not read or parse existing JSON in {existing_path.name} ({detail}).[/yellow]")
             # Skip merge to preserve existing file if unparseable or inaccessible (e.g. PermissionError)
             return None
 

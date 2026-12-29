@@ -639,9 +639,11 @@ def preset_catalog_add(
     if config_path.exists():
         try:
             config = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
-        except (OSError, ValueError, yaml.YAMLError, RecursionError) as e:
+        except Exception as e:
+            logging.getLogger(__name__).debug("Preset catalog read failed", exc_info=RedactedError(e))
+            detail = e if isinstance(e, (OSError, ValueError, yaml.YAMLError, RecursionError)) else RedactedError(e)
             config_label = _display_project_path(project_root, config_path)
-            console.print(f"[red]Error:[/red] Failed to read {config_label}: {e}")
+            console.print(f"[red]Error:[/red] Failed to read {config_label}: {detail}")
             raise typer.Exit(1)
     else:
         config = {}
@@ -693,7 +695,8 @@ def preset_catalog_remove(
 
     try:
         config = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
-    except (OSError, ValueError, yaml.YAMLError, RecursionError):
+    except Exception as exc:
+        logging.getLogger(__name__).debug("Preset catalog read failed", exc_info=RedactedError(exc))
         console.print("[red]Error:[/red] Failed to read preset catalog config.")
         raise typer.Exit(1)
 

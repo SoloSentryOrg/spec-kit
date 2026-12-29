@@ -61,13 +61,15 @@ def ensure_constitution_from_template(
             tracker.complete("constitution", "copied from template")
         else:
             console.print("[cyan]Initialized constitution from template[/cyan]")
-    except OSError as e:
+    except Exception as e:
+        logging.getLogger(__name__).debug("Constitution setup failed", exc_info=RedactedError(e))
+        detail = e if isinstance(e, OSError) else RedactedError(e)
         if tracker:
             tracker.add("constitution", "Constitution setup")
-            tracker.error("constitution", str(e))
+            tracker.error("constitution", str(detail))
         else:
             console.print(
-                f"[yellow]Warning: Could not initialize constitution: {e}[/yellow]"
+                f"[yellow]Warning: Could not initialize constitution: {detail}[/yellow]"
             )
 
 

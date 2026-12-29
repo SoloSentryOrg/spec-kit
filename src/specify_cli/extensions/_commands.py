@@ -65,9 +65,11 @@ def _load_catalog_command_config(project_root: Path, config_path: Path) -> dict:
     """Load extension catalog CLI config with user-facing shape errors."""
     try:
         config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError, yaml.YAMLError, RecursionError) as e:
+    except Exception as e:
+        logging.getLogger(__name__).debug("Extension catalog read failed", exc_info=RedactedError(e))
+        detail = e if isinstance(e, (OSError, ValueError, yaml.YAMLError, RecursionError)) else RedactedError(e)
         config_label = _escape_markup(str(_display_project_path(project_root, config_path)))
-        console.print(f"[red]Error:[/red] Failed to read {config_label}: {_escape_markup(str(e))}")
+        console.print(f"[red]Error:[/red] Failed to read {config_label}: {_escape_markup(str(detail))}")
         raise typer.Exit(1)
 
     if config is None:
